@@ -207,3 +207,15 @@ export const t6 = (l: Locale): ToolsDict => all[l];
 export function toolText(d: ToolsDict, k: 'financing' | 'lbo' | 'fonds' | 'shares' | 'gain') {
   return k === 'financing' ? d.fin : k === 'lbo' ? d.lbo : d[k]!;
 }
+
+/** Noms courts pour le menu et les cartes. */
+export const TOOL_SHORT: Record<Locale, Record<string, [string, string]>> = {
+  fr: {
+    valuation: ['Valorisation', "Combien vaut l'entreprise"], financing: ['Financement de reprise', 'Emprunt, annuité, marge de sécurité'], lbo: ['LBO', 'Dette, remboursement, TRI sur 5 ans'],
+    fonds: ['Frais de cession de fonds', "Droits d'enregistrement 2026"], shares: ['Droits sur parts et actions', 'SAS 0,1 %, SARL 3 %'], gain: ['Plus-value de cession', 'Flat tax 31,4 %, abattement retraite'],
+  },
+  en: { valuation: ['Valuation', 'What the business is worth'], financing: ['Acquisition loan', 'Loan, repayment, safety margin'], lbo: ['LBO', 'Debt, repayment, 5-year IRR'] },
+  de: { valuation: ['Unternehmenswert', 'Was das Unternehmen wert ist'], financing: ['Kauffinanzierung', 'Kredit, Rate, Sicherheitsmarge'], lbo: ['LBO', 'Kredit, Tilgung, IRR über 5 Jahre'] },
+  es: { valuation: ['Valoración', 'Cuánto vale la empresa'], financing: ['Financiación de compra', 'Préstamo, cuota, margen'], lbo: ['LBO', 'Deuda, amortización, TIR a 5 años'] },
+  it: { valuation: ['Valutazione', "Quanto vale l'azienda"], financing: ["Finanziamento d'acquisto", 'Prestito, rata, margine'], lbo: ['LBO', 'Debito, rimborso, TIR a 5 anni'] },
+};

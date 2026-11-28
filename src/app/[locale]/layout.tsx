@@ -6,7 +6,8 @@ import { t } from '@/lib/dict';
 import { t2 } from '@/lib/dict2';
 import { t3 } from '@/lib/dict3';
 import { t4 } from '@/lib/dict4';
-import { t6 } from '@/lib/dict6';
+import { t6, TOOL_SHORT } from '@/lib/dict6';
+import { TOOL_SLUGS, toolsFor } from '@/lib/tools';
 import { PRIVACY } from '@/lib/privacy';
 import { Nudge } from '@/components/nudge';
 import { t5 } from '@/lib/dict5';
@@ -39,7 +40,13 @@ export default async function LocaleLayout({ children, params }: { children: Rea
               <Link href={href(locale, 'listings')}>{d.nav.browse}</Link>
               <Link href={href(locale, 'distressed')}>{t5(locale).nav}</Link>
               <Link href={href(locale, 'prices')}>{t3(locale).nav}</Link>
-              <Link href={href(locale, 'tools')}>{t6(locale).nav}</Link>
+              <div className="has-sub">
+                <Link href={href(locale, 'tools')} aria-haspopup="true">{t6(locale).nav}</Link>
+                <div className="sub">
+                  <Link href={href(locale, 'valuation')}>{TOOL_SHORT[locale].valuation[0]}</Link>
+                  {toolsFor(locale).map((k) => <Link key={k} href={href(locale, 'tools', TOOL_SLUGS[k][locale])}>{TOOL_SHORT[locale][k][0]}</Link>)}
+                </div>
+              </div>
               <Link href={href(locale, 'confidential')}>{d2.navConfidential}</Link>
               <Link href={href(locale, 'blog')}>{d.nav.blog}</Link>
               <Link className="btn small" href={href(locale, 'sell')}>{d.nav.sell}</Link>
