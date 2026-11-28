@@ -5,6 +5,7 @@ import { href, isLocale, localeNames, locales, SITE_URL } from '@/lib/i18n';
 import { t } from '@/lib/dict';
 import { t2 } from '@/lib/dict2';
 import { t3 } from '@/lib/dict3';
+import { t4 } from '@/lib/dict4';
 import { DEMO_MODE } from '@/lib/store';
 import '../globals.css';
 
@@ -45,7 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <div className="wrap foot">
             <p>{d.footer}</p>
             <p>
-              <Link href={href(locale, 'sources')}>{d.nav.platforms}</Link> · <Link href={href(locale, 'legal')}>{d.legalTitle}</Link>
+              <Link href={href(locale, 'partners')}>{t4(locale).nav}</Link> · <Link href={href(locale, 'sources')}>{d.nav.platforms}</Link> · <Link href={href(locale, 'legal')}>{d.legalTitle}</Link>
             </p>
             <p className="langs">
               {locales.map((l) => (

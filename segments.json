@@ -68,5 +68,12 @@
     "de": "verkaufspreise",
     "es": "precios-de-venta",
     "it": "prezzi-di-vendita"
+  },
+  "partners": {
+    "fr": "partenaires",
+    "en": "partners",
+    "de": "partner",
+    "es": "socios",
+    "it": "partner"
   }
 }

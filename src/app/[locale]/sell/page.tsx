@@ -3,6 +3,8 @@ import { alternates, href, Locale } from '@/lib/i18n';
 import { t } from '@/lib/dict';
 import { countriesSorted, SECTOR_KEYS, sectorName } from '@/lib/taxonomy';
 import { submitListing } from '@/lib/actions';
+import { t4 } from '@/lib/dict4';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +25,7 @@ export default async function Sell({ params, searchParams }: P) {
     <div className="wrap section narrow">
       <h1>{s.title}</h1>
       <p className="lead">{s.intro}</p>
+      <p><Link href={href(locale, 'partners')}>{t4(locale).nav} →</Link></p>
       {sp.sent ? (
         <p className="ok" role="status">{s.success}</p>
       ) : (

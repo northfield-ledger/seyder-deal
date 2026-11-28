@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { adminLogin, isAdmin, moderate } from '@/lib/actions';
+import { adminLogin, isAdmin, moderate, moderateAll } from '@/lib/actions';
 import { DEMO_MODE, pendingListings, recentLeads } from '@/lib/store';
 import { formatEur } from '@/lib/i18n';
 
@@ -23,6 +23,13 @@ export default async function Admin() {
     <div className="wrap section">
       <h1>Annonces en attente ({items.length})</h1>
       {DEMO_MODE && <p className="err">Aucune base de données configurée (DATABASE_URL).</p>}
+      {Object.entries(items.reduce<Record<string, number>>((m, l) => { if (l.contact_email) m[l.contact_email] = (m[l.contact_email] || 0) + 1; return m; }, {})).filter(([, n]) => n >= 5).map(([email, n]) => (
+        <div key={email} className="cta-row" style={{ margin: '8px 0' }}>
+          <span>{email} : {n} annonces</span>
+          <form action={moderateAll}><input type="hidden" name="email" value={email} /><input type="hidden" name="status" value="published" /><button className="btn small">Tout publier</button></form>
+          <form action={moderateAll}><input type="hidden" name="email" value={email} /><input type="hidden" name="status" value="rejected" /><button className="btn small ghost">Tout refuser</button></form>
+        </div>
+      ))}
       {items.map((l) => (
         <article key={l.id} className="card">
           <div className="card-meta"><span>{l.country} {l.region} / {l.sector} / {l.lang}</span><span>{formatEur(l.price_eur, 'fr') || 'prix non indiqué'}</span></div>

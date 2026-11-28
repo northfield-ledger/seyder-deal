@@ -130,6 +130,20 @@ function makeSlug(title: string): string {
   return `${slugify(title).slice(0, 70)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** Dépôt en masse (courtiers, cabinets) : annonces en attente de relecture, jamais publiées directement. */
+export async function createBulkListings(items: (NewListing & { source_url: string | null })[]): Promise<number> {
+  if (!sql || !items.length) return 0;
+  const rows = items.map((l) => ({ ...l, slug: makeSlug(l.title), origin: 'direct', status: 'pending' }));
+  for (let i = 0; i < rows.length; i += 200) await sql`insert into listings ${sql(rows.slice(i, i + 200))}`;
+  return rows.length;
+}
+
+/** Publie ou refuse d'un coup toutes les annonces en attente d'un même déposant. */
+export async function setStatusByContact(email: string, status: 'published' | 'rejected'): Promise<void> {
+  if (!sql) return;
+  await sql`update listings set status = ${status}, updated_at = now() where status = 'pending' and contact_email = ${email}`;
+}
+
 export async function createDirectListing(l: NewListing): Promise<void> {
   if (!sql) return;
   await sql`insert into listings ${sql({ ...l, slug: makeSlug(l.title), origin: 'direct', status: 'pending' })}`;
@@ -188,7 +202,7 @@ export async function createInquiry(listingId: number, name: string, email: stri
 
 export async function pendingListings(): Promise<Listing[]> {
   if (!sql) return [];
-  return sql<Listing[]>`select * from listings where status = 'pending' order by created_at asc limit 200`;
+  return sql<Listing[]>`select * from listings where status = 'pending' order by created_at asc limit 1000`;
 }
 
 export async function setStatus(id: number, status: 'published' | 'rejected' | 'sold'): Promise<void> {

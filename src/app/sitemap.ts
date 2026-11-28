@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...multi((l) => href(l, 'sell'), 0.8),
     ...multi((l) => href(l, 'valuation'), 0.9),
     ...multi((l) => href(l, 'confidential'), 0.7),
+    ...multi((l) => href(l, 'partners'), 0.7),
     ...multi((l) => href(l, 'sources'), 0.6),
     ...multi((l) => href(l, 'blog'), 0.6),
   ];

@@ -6,7 +6,8 @@ import { revalidatePath } from 'next/cache';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { href, isLocale, Locale } from './i18n';
 import { isCountry, isSector } from './taxonomy';
-import { createDirectListing, createInquiry, createLead, getListing, MAX_PRICE_EUR, setStatus } from './store';
+import { createBulkListings, createDirectListing, createInquiry, createLead, getListing, MAX_PRICE_EUR, setStatus, setStatusByContact } from './store';
+import { parseListingsCsv } from './csv';
 import { valuate } from './valuation';
 import { sendMail } from './mail';
 
@@ -105,6 +106,40 @@ export async function moderate(fd: FormData): Promise<void> {
     revalidatePath('/', 'layout');
   }
   redirect('/fr/admin');
+}
+
+export async function moderateAll(fd: FormData): Promise<void> {
+  if (!(await isAdmin())) redirect('/fr/admin');
+  const email = str(fd, 'email', 200);
+  const status = str(fd, 'status', 20);
+  if (isEmail(email) && (status === 'published' || status === 'rejected')) {
+    await setStatusByContact(email, status);
+    revalidatePath('/', 'layout');
+  }
+  redirect('/fr/admin');
+}
+
+// --- Dépôt en masse pour courtiers et cabinets (fichier CSV) ---
+
+export async function submitBulk(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const back = href(locale, 'partners');
+  if (str(fd, 'website')) redirect(`${back}?sent=0#upload`);
+  const org = str(fd, 'org', 160);
+  const email = str(fd, 'email', 200);
+  const site = str(fd, 'site', 200);
+  const country = str(fd, 'country', 2);
+  const file = fd.get('file');
+  if (org.length < 2 || !isEmail(email) || !isCountry(country) || fd.get('consent') !== 'on' || !(file instanceof File) || file.size < 10 || file.size > 2_500_000) {
+    redirect(`${back}?error=1#upload`);
+  }
+  const { items, rejected } = parseListingsCsv(await (file as File).text(), { country, lang: locale, contactName: org, contactEmail: email });
+  if (!items.length) redirect(`${back}?error=2&rej=${rejected}#upload`);
+  const n = await createBulkListings(items);
+  await createLead('partner_bulk', email, org, locale, { site, country, accepted: n, rejected });
+  if (process.env.ADMIN_EMAIL) await sendMail(process.env.ADMIN_EMAIL, `Dépôt en masse : ${org} (${n} annonces)`, `${org} <${email}> ${site}\n${n} annonces en attente, ${rejected} lignes refusées.`, email);
+  redirect(`${back}?sent=${n}&rej=${rejected}#upload`);
 }
 
 // --- Simulateur de valorisation (résultat contre e-mail) ---

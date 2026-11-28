@@ -17,6 +17,7 @@ for (const [internal, byLocale] of Object.entries(segments)) {
 export default {
   output: 'standalone',
   poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: '3mb' } },
   async rewrites() {
     return rewrites;
   },
