@@ -6,11 +6,11 @@ type P = { params: Promise<{ locale: Locale }> };
 
 // À COMPLÉTER AVANT MISE EN LIGNE : éditeur, hébergeur, contact, politique de confidentialité.
 // Texte à faire valider par un juriste dans chaque langue. La page reste en noindex tant qu'elle est vide.
-const PUBLISHER = {
-  company: '', // ex. raison sociale, forme, capital, siège, numéro d'immatriculation
-  director: '',
-  host: '',
-  contact: '',
+const PUBLISHER: Record<string, string> = {
+  'Éditeur': 'SEYDER PARTNERS, SAS au capital de 20 000 €, 57 boulevard Pereire, 75017 Paris, 999 976 129 RCS Paris',
+  'Directeur de la publication': 'Pierre-Marie Freulon',
+  'Hébergeur': 'Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Chypre',
+  'Contact': 'pmf@seyder-partners.fr',
 };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
