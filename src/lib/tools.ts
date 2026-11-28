@@ -7,13 +7,14 @@ import type { Locale } from './i18n';
  * - plus-value de titres : PFU 31,4 % depuis le 01/01/2026 (12,8 % d'impôt + 18,6 % de prélèvements sociaux), abattement fixe
  *   de 500 000 € du dirigeant partant à la retraite (CGI art. 150-0 D ter, jusqu'au 31/12/2031) sur la seule part impôt.
  */
-export type ToolKey = 'financing' | 'fonds' | 'shares' | 'gain';
+export type ToolKey = 'financing' | 'lbo' | 'fonds' | 'shares' | 'gain';
 
 export const TOOL_SLUGS: Record<ToolKey, Partial<Record<Locale, string>>> = {
   financing: {
     fr: 'financement-reprise-entreprise', en: 'business-acquisition-loan', de: 'unternehmenskauf-finanzierung',
     es: 'financiacion-compra-empresa', it: 'finanziamento-acquisto-azienda',
   },
+  lbo: { fr: 'simulateur-lbo', en: 'lbo-calculator', de: 'lbo-rechner', es: 'simulador-lbo', it: 'simulatore-lbo' },
   fonds: { fr: 'frais-cession-fonds-de-commerce' },
   shares: { fr: 'droits-enregistrement-cession-parts-actions' },
   gain: { fr: 'plus-value-cession-entreprise' },
@@ -78,4 +79,32 @@ export function financing(price: number, equity: number, vendor: number, ratePct
     leverage: ebitda > 0 ? debt / ebitda : null, // dette senior / EBE
     coverage: annuity > 0 && ebitda > 0 ? ebitda / annuity : null, // EBE / annuité
   };
+}
+
+/**
+ * LBO simplifié sur 5 ans : toute la trésorerie disponible rembourse la dette senior (cash sweep), le crédit-vendeur est
+ * soldé à la sortie. Impôt calculé sur EBE - investissements - intérêts (amortissements ignorés) : hypothèse de travail.
+ */
+export function lbo(i: { price: number; ebitda: number; equity: number; vendor: number; rate: number; growth: number; capex: number; tax: number; exit: number }) {
+  const debt0 = Math.max(0, i.price - i.equity - i.vendor);
+  let debt = debt0;
+  let cash = 0;
+  let e = i.ebitda;
+  const years: { y: number; ebitda: number; fcf: number; debt: number }[] = [];
+  for (let y = 1; y <= 5; y++) {
+    e *= 1 + i.growth / 100;
+    const interest = debt * (i.rate / 100);
+    const capex = e * (i.capex / 100);
+    const taxes = Math.max(0, e - capex - interest) * (i.tax / 100);
+    const fcf = e - capex - taxes - interest;
+    const repay = Math.min(debt, Math.max(0, fcf));
+    debt -= repay;
+    cash += fcf - repay;
+    years.push({ y, ebitda: r(e), fcf: r(fcf), debt: r(debt) });
+  }
+  const ev = e * i.exit;
+  const exitEquity = ev - debt - i.vendor + cash;
+  const mom = i.equity > 0 ? exitEquity / i.equity : null;
+  const irr = mom != null && mom > 0 ? Math.pow(mom, 1 / 5) - 1 : null;
+  return { debt0: r(debt0), entry: i.ebitda > 0 ? i.price / i.ebitda : null, leverage: i.ebitda > 0 ? debt0 / i.ebitda : null, years, ev: r(ev), exitEquity: r(exitEquity), mom, irr };
 }

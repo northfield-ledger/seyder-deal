@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { financing, fondsDuties, gainTax, shareDuties } from '@/lib/tools';
+import { financing, fondsDuties, gainTax, lbo, shareDuties } from '@/lib/tools';
 
 type L = Record<string, string>;
 const eur = (n: number, locale: string) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
@@ -112,6 +112,44 @@ export function GainCalc({ l }: { l: L }) {
         <p className="muted">{l.total}</p>
         <p className="big">{eur(r.total, 'fr')}</p>
         <Rows rows={[[l.gain, eur(r.gain, 'fr')], [l.ir, eur(r.ir, 'fr')], [l.social, eur(r.social, 'fr')], [l.net, eur(r.net, 'fr')], [l.rate, pct(r.rate, 'fr')]]} />
+      </section>
+    </div>
+  );
+}
+
+export function LboCalc({ l, locale }: { l: L; locale: string }) {
+  const [price, setPrice] = useState(2000000);
+  const [ebitda, setEbitda] = useState(400000);
+  const [equity, setEquity] = useState(600000);
+  const [vendor, setVendor] = useState(200000);
+  const [rate, setRate] = useState(5);
+  const [growth, setGrowth] = useState(3);
+  const [capex, setCapex] = useState(15);
+  const [tax, setTax] = useState(25);
+  const [exit, setExit] = useState(5);
+  const r = lbo({ price, ebitda, equity, vendor, rate, growth, capex, tax, exit });
+  return (
+    <div className="calc">
+      <div className="form">
+        <div className="row"><Num label={l.price} value={price} set={setPrice} /><Num label={l.ebitda} value={ebitda} set={setEbitda} /></div>
+        <div className="row"><Num label={l.equity} value={equity} set={setEquity} /><Num label={l.vendor} value={vendor} set={setVendor} /></div>
+        <div className="row"><Num label={l.rate} value={rate} set={setRate} step={0.1} max={30} /><Num label={l.growth} value={growth} set={setGrowth} step={0.5} max={50} /></div>
+        <div className="row"><Num label={l.capex} value={capex} set={setCapex} step={1} max={100} /><Num label={l.tax} value={tax} set={setTax} step={1} max={60} /></div>
+        <Num label={l.exit} value={exit} set={setExit} step={0.5} max={30} />
+      </div>
+      <section className="result" aria-live="polite">
+        <p className="muted">{l.irr}</p>
+        <p className="big">{r.irr == null ? '-' : pct(r.irr, locale)}</p>
+        <Rows rows={[
+          [l.mom, r.mom == null ? '-' : x(r.mom, locale)], [l.exitEquity, eur(r.exitEquity, locale)], [l.ev, eur(r.ev, locale)],
+          [l.debt0, eur(r.debt0, locale)], [l.entry, r.entry == null ? '-' : x(r.entry, locale)], [l.leverage, r.leverage == null ? '-' : x(r.leverage, locale)],
+        ]} />
+        <div className="table-wrap">
+          <table className="data">
+            <thead><tr><th>{l.year}</th><th className="num">EBITDA</th><th className="num">{l.fcf}</th><th className="num">{l.debtEnd}</th></tr></thead>
+            <tbody>{r.years.map((y) => <tr key={y.y}><td>{y.y}</td><td className="num">{eur(y.ebitda, locale)}</td><td className="num">{eur(y.fcf, locale)}</td><td className="num">{eur(y.debt, locale)}</td></tr>)}</tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

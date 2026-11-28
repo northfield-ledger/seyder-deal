@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AlertBox } from '@/components/alert-box';
 import Link from 'next/link';
 import { alternates, href, Locale } from '@/lib/i18n';
-import { t6 } from '@/lib/dict6';
+import { t6, toolText } from '@/lib/dict6';
 import { TOOL_SLUGS, toolsFor } from '@/lib/tools';
 
 type P = { params: Promise<{ locale: Locale }> };
@@ -19,7 +19,7 @@ export default async function Tools({ params }: P) {
   const cards = [
     { title: d.valTitle, text: d.valText, url: href(locale, 'valuation') },
     ...toolsFor(locale).map((k) => {
-      const x = k === 'financing' ? d.fin : d[k]!;
+      const x = toolText(d, k);
       return { title: x.title, text: x.meta, url: href(locale, 'tools', TOOL_SLUGS[k][locale]) };
     }),
   ];

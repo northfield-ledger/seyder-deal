@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { abs, alternates, href, Locale, locales } from '@/lib/i18n';
 import { t } from '@/lib/dict';
-import { t6 } from '@/lib/dict6';
+import { t6, toolText } from '@/lib/dict6';
 import { TOOL_KEYS, TOOL_SLUGS, toolFromSlug } from '@/lib/tools';
 import { Breadcrumbs, JsonLd } from '@/components/ui';
-import { FinancingCalc, FondsCalc, GainCalc, SharesCalc } from '@/components/tools-client';
+import { FinancingCalc, FondsCalc, GainCalc, LboCalc, SharesCalc } from '@/components/tools-client';
 
 type P = { params: Promise<{ locale: Locale; tool: string }> };
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const key = toolFromSlug(locale, tool);
   if (!key) return {};
   const d = t6(locale);
-  const x = key === 'financing' ? d.fin : d[key]!;
+  const x = toolText(d, key);
   return {
     title: x.title,
     description: x.meta,
@@ -33,7 +33,7 @@ export default async function ToolPage({ params }: P) {
   const key = toolFromSlug(locale, tool);
   if (!key) notFound();
   const d = t6(locale);
-  const x = key === 'financing' ? d.fin : d[key]!;
+  const x = toolText(d, key);
   const labels = Object.fromEntries(Object.entries(x).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
   const how = 'how' in x ? x.how : null;
   const src = 'src' in x ? x.src : null;
@@ -44,6 +44,7 @@ export default async function ToolPage({ params }: P) {
       <h1>{x.title}</h1>
       <p className="lead">{x.intro}</p>
       {key === 'financing' && <FinancingCalc l={labels} locale={locale} />}
+      {key === 'lbo' && <LboCalc l={labels} locale={locale} />}
       {key === 'fonds' && <FondsCalc l={labels} />}
       {key === 'shares' && <SharesCalc l={labels} />}
       {key === 'gain' && <GainCalc l={labels} />}

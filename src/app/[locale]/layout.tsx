@@ -7,6 +7,7 @@ import { t2 } from '@/lib/dict2';
 import { t3 } from '@/lib/dict3';
 import { t4 } from '@/lib/dict4';
 import { t6 } from '@/lib/dict6';
+import { Nudge } from '@/components/nudge';
 import { t5 } from '@/lib/dict5';
 import { DEMO_MODE } from '@/lib/store';
 import '../globals.css';
@@ -45,6 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           </div>
         </header>
         <main>{children}</main>
+        <Nudge title={t5(locale).alert.title} cta={t5(locale).alert.submit} url={href(locale, 'distressed')} />
         <footer className="site-footer">
           <div className="wrap foot">
             <p>{d.footer}</p>
