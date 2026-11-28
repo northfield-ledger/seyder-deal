@@ -2,72 +2,36 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    env_file: .env
     environment:
       POSTGRES_USER: sd
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
       POSTGRES_DB: sd
     volumes:
       - dbdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sd -d sd"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-    # Aucun port publié : la base n'est joignable que par le conteneur web.
 
   web:
-    # Le site arrive déjà compilé depuis GitHub (dist/site.tgz). Le conteneur se relance seul
-    # quand dist/version change : pousser sur main suffit à mettre le site à jour.
     image: node:22-alpine
     restart: unless-stopped
-    command:
-      - node
-      - -e
-      - |
-        const http=require('http'),fs=require('fs'),cp=require('child_process');
-        const D=process.env.SITE_DIR||'/srv/site';
-        const log=[];const L=m=>{log.push(new Date().toISOString()+' '+m);console.log(m)};
-        const srv=http.createServer((q,s)=>{s.writeHead(503,{'content-type':'text/plain; charset=utf-8','retry-after':'20'});s.end('Mise a jour en cours, revenez dans une minute.\n\n'+log.join('\n')+'\n')}).listen(3000,'0.0.0.0');
-        (async()=>{try{
-          L('telechargement');
-          const r=await fetch(process.env.SITE_DIST+'/site.tgz?t='+Date.now());
-          if(!r.ok)throw new Error('HTTP '+r.status);
-          fs.writeFileSync('/tmp/site.tgz',Buffer.from(await r.arrayBuffer()));
-          L('recu '+fs.statSync('/tmp/site.tgz').size+' octets');
-          fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});
-          cp.execSync('tar xzf /tmp/site.tgz -C '+D);
-          L('extrait');
-          srv.close(()=>{const c=cp.spawn('node',['run.mjs'],{cwd:D,stdio:'inherit'});c.on('exit',x=>process.exit(x==null?1:x))});
-          if(srv.closeAllConnections)srv.closeAllConnections();
-        }catch(e){L('ERREUR '+(e&&e.stack||e)+' '+(e&&e.cause?(e.cause.code||e.cause.message):''));setTimeout(()=>process.exit(1),120000)}})();
     depends_on:
       - db
+    env_file: .env
     environment:
       SITE_DIST: https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/dist
-      DATABASE_URL: postgres://sd:${DB_PASSWORD}@db:5432/sd
       DATABASE_SSL: disable
       NEXT_PUBLIC_SITE_URL: https://seyder-deal.com
-      ADMIN_TOKEN: ${ADMIN_TOKEN:?}
-      INGEST_TOKEN: ${INGEST_TOKEN:?}
-      NOINDEX: ${NOINDEX:-0}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      MAIL_FROM: ${MAIL_FROM:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    command:
+      - sh
+      - -c
+      - wget -qO /tmp/boot.js https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/boot.js && exec node /tmp/boot.js
     expose:
       - "3000"
     labels:
-      # Le Traefik déjà présent sur le VPS (réseau hôte, résolveur letsencrypt) route et gère le HTTPS.
       - traefik.enable=true
-      - traefik.http.routers.sdeal.rule=Host(`seyder-deal.com`) || Host(`www.seyder-deal.com`)
+      - 'traefik.http.routers.sdeal.rule=Host("seyder-deal.com") || Host("www.seyder-deal.com")'
       - traefik.http.routers.sdeal.priority=1000
       - traefik.http.routers.sdeal.entrypoints=websecure
       - traefik.http.routers.sdeal.tls.certresolver=letsencrypt
       - traefik.http.services.sdeal.loadbalancer.server.port=3000
-      - traefik.http.routers.sdeal.middlewares=sdeal-sec
-      - traefik.http.middlewares.sdeal-sec.headers.stsSeconds=31536000
-      - traefik.http.middlewares.sdeal-sec.headers.contentTypeNosniff=true
-      - traefik.http.middlewares.sdeal-sec.headers.frameDeny=true
-      - traefik.http.middlewares.sdeal-sec.headers.referrerPolicy=strict-origin-when-cross-origin
 
 volumes:
   dbdata:
