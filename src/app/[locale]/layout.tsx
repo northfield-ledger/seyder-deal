@@ -6,6 +6,7 @@ import { t } from '@/lib/dict';
 import { t2 } from '@/lib/dict2';
 import { t3 } from '@/lib/dict3';
 import { t4 } from '@/lib/dict4';
+import { t6 } from '@/lib/dict6';
 import { t5 } from '@/lib/dict5';
 import { DEMO_MODE } from '@/lib/store';
 import '../globals.css';
@@ -34,9 +35,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             <Link className="logo" href={href(locale)}>Seyder <span>Deal</span></Link>
             <nav aria-label="Main">
               <Link href={href(locale, 'listings')}>{d.nav.browse}</Link>
-              <Link href={href(locale, 'valuation')}>{d2.navValuation}</Link>
-              <Link href={href(locale, 'prices')}>{t3(locale).nav}</Link>
               <Link href={href(locale, 'distressed')}>{t5(locale).nav}</Link>
+              <Link href={href(locale, 'prices')}>{t3(locale).nav}</Link>
+              <Link href={href(locale, 'tools')}>{t6(locale).nav}</Link>
               <Link href={href(locale, 'confidential')}>{d2.navConfidential}</Link>
               <Link href={href(locale, 'blog')}>{d.nav.blog}</Link>
               <Link className="btn small" href={href(locale, 'sell')}>{d.nav.sell}</Link>
@@ -48,7 +49,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <div className="wrap foot">
             <p>{d.footer}</p>
             <p>
-              <Link href={href(locale, 'partners')}>{t4(locale).nav}</Link> · <Link href={href(locale, 'sources')}>{d.nav.platforms}</Link> · <Link href={href(locale, 'legal')}>{d.legalTitle}</Link>
+              <Link href={href(locale, 'valuation')}>{d2.navValuation}</Link> · <Link href={href(locale, 'partners')}>{t4(locale).nav}</Link> · <Link href={href(locale, 'sources')}>{d.nav.platforms}</Link> · <Link href={href(locale, 'legal')}>{d.legalTitle}</Link>
             </p>
             <p className="langs">
               {locales.map((l) => (

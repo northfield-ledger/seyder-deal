@@ -4,7 +4,7 @@ const fr = {
   navValuation: 'Estimer mon entreprise',
   navConfidential: 'Dossiers 5 à 50 M€',
   v: {
-    title: "Simulateur de valorisation d'entreprise",
+    title: "Valorisation d'entreprise : simulateur gratuit",
     meta: "Estimez gratuitement la valeur de votre entreprise en 2 minutes : méthode du multiple d'EBE, dette nette déduite, fourchette indicative.",
     intro: "Obtenez une fourchette indicative de la valeur de votre entreprise en 2 minutes. Méthode du multiple d'EBE (EBITDA), dette nette déduite.",
     revenue: "Chiffre d'affaires annuel (€)",
@@ -112,7 +112,7 @@ const de: D2 = {
   navValuation: 'Unternehmen bewerten',
   navConfidential: 'Mandate 5 bis 50 Mio. €',
   v: {
-    title: 'Unternehmenswert-Rechner',
+    title: 'Unternehmenswert berechnen: kostenloser Rechner',
     meta: 'Schätzen Sie den Wert Ihres Unternehmens kostenlos in 2 Minuten: EBITDA-Multiple-Methode, abzüglich Nettoverschuldung, indikative Spanne.',
     intro: 'Erhalten Sie in 2 Minuten eine indikative Wertspanne für Ihr Unternehmen. EBITDA-Multiple-Methode, abzüglich Nettoverschuldung.',
     revenue: 'Jahresumsatz (€)',

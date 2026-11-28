@@ -1,3 +1,4 @@
+import { nafSearch } from './naf';
 import { db } from './store';
 import { slugify } from './i18n';
 import type { Sector } from './taxonomy';
@@ -551,7 +552,7 @@ export function procDept(code: string): Promise<{ code: string; name: string | n
 
 export const STAFF_10 = ['11', '12', '21', '22', '31', '32', '41', '42', '51', '52', '53'];
 export const STAFF_50 = ['21', '22', '31', '32', '41', '42', '51', '52', '53'];
-export type ProcFilters = { country?: string; sector?: string; dept?: string; kind?: string; staff?: string; withAccounts?: boolean; page?: number };
+export type ProcFilters = { country?: string; sector?: string; dept?: string; kind?: string; staff?: string; withAccounts?: boolean; page?: number; q?: string };
 export const PROC_PAGE = 50;
 
 export async function procSearch(f: ProcFilters): Promise<{ rows: ProcRow[]; total: number }> {
@@ -564,6 +565,12 @@ export async function procSearch(f: ProcFilters): Promise<{ rows: ProcRow[]; tot
   if (f.staff === '10') conds.push(db`staff in ${db(STAFF_10)}`);
   if (f.staff === '50') conds.push(db`staff in ${db(STAFF_50)}`);
   if (f.withAccounts) conds.push(db`fin is not null`);
+  const q = (f.q || '').trim().slice(0, 60);
+  if (q.length >= 2) {
+    const like = `%${q.replace(/[%_\\]/g, '')}%`;
+    const codes = nafSearch(q);
+    conds.push(codes.length ? db`(name ilike ${like} or replace(coalesce(naf, ''), '.', '') in ${db(codes)})` : db`name ilike ${like}`);
+  }
   const where = conds.reduce((a, c) => db!`${a} and ${c}`);
   const offset = Math.max(0, (f.page ?? 1) - 1) * PROC_PAGE;
   const rows = await db<ProcRow[]>`

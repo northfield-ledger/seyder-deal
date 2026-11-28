@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
+import { AlertBox } from '@/components/alert-box';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { abs, href, Locale } from '@/lib/i18n';
 import { t } from '@/lib/dict';
-import { allPosts, getPost, translationsOf } from '@/lib/blog';
+import { getPost, translationsOf } from '@/lib/blog';
 import { Breadcrumbs, JsonLd } from '@/components/ui';
 
 type P = { params: Promise<{ locale: Locale; slug: string }> };
 
-export function generateStaticParams() {
-  return allPosts().map((p) => ({ locale: p.locale, slug: p.slug }));
-}
+// Rendu à la demande : un article programmé apparaît à sa date sans nouveau déploiement.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -37,6 +37,7 @@ export default async function PostPage({ params }: P) {
         <h1>{post.title}</h1>
         <div dangerouslySetInnerHTML={{ __html: post.html }} />
       </article>
+      <AlertBox locale={locale} />
       <p className="cta-row">
         <Link className="btn" href={href(locale, 'listings')}>{d.nav.browse}</Link>
         <Link className="link-strong" href={href(locale, 'sell')}>{d.sellCta} →</Link>

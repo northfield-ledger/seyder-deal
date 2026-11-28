@@ -49,14 +49,20 @@ export function allPosts(): Post[] {
   return cache;
 }
 
+/** Publication programmée : un article daté dans le futur reste invisible jusqu'à sa date (UTC). */
+export function publishedPosts(): Post[] {
+  const today = new Date().toISOString().slice(0, 10);
+  return allPosts().filter((p) => p.date <= today);
+}
+
 export function postsFor(locale: Locale): Post[] {
-  return allPosts().filter((p) => p.locale === locale);
+  return publishedPosts().filter((p) => p.locale === locale);
 }
 
 export function getPost(locale: Locale, slug: string): Post | undefined {
-  return allPosts().find((p) => p.locale === locale && p.slug === slug);
+  return publishedPosts().find((p) => p.locale === locale && p.slug === slug);
 }
 
 export function translationsOf(post: Post): Post[] {
-  return allPosts().filter((p) => p.key === post.key);
+  return publishedPosts().filter((p) => p.key === post.key);
 }

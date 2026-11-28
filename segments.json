@@ -82,5 +82,12 @@
     "de": "insolvenzen",
     "es": "empresas-en-concurso",
     "it": "aziende-in-crisi"
+  },
+  "tools": {
+    "fr": "simulateurs",
+    "en": "calculators",
+    "de": "rechner",
+    "es": "calculadoras",
+    "it": "calcolatori"
   }
 }

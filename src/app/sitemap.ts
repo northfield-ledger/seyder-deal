@@ -3,7 +3,8 @@ import { abs, href, isLocale, Locale, locales } from '@/lib/i18n';
 import { EU_COUNTRIES, countrySlug, SECTOR_KEYS, sectorSlug } from '@/lib/taxonomy';
 import { allPublishedSlugs, facetCounts } from '@/lib/store';
 import { sourcesForCountry } from '@/lib/sources';
-import { allPosts, translationsOf } from '@/lib/blog';
+import { publishedPosts, translationsOf } from '@/lib/blog';
+import { TOOL_KEYS, TOOL_SLUGS } from '@/lib/tools';
 import { bodaccOverview, deptSlug, procOverview } from '@/lib/bodacc';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...multi((l) => href(l, 'listings'), 0.9),
     ...multi((l) => href(l, 'sell'), 0.8),
     ...multi((l) => href(l, 'valuation'), 0.9),
+    ...multi((l) => href(l, 'tools'), 0.8),
     ...multi((l) => href(l, 'confidential'), 0.7),
     ...multi((l) => href(l, 'partners'), 0.7),
     ...multi((l) => href(l, 'sources'), 0.6),
@@ -52,7 +54,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (x.n >= 10) out.push(...multi((l) => href(l, 'distressed', deptSlug(x.k, x.name)), 0.6));
     }
   }
-  for (const p of allPosts()) {
+  for (const k of TOOL_KEYS) {
+    const ls = locales.filter((l) => TOOL_SLUGS[k][l]);
+    const languages = Object.fromEntries(ls.map((l) => [l, abs(href(l, 'tools', TOOL_SLUGS[k][l]))]));
+    for (const l of ls) out.push({ url: languages[l], alternates: { languages }, changeFrequency: 'monthly', priority: 0.8 });
+  }
+  for (const p of publishedPosts()) {
     const languages = Object.fromEntries(translationsOf(p).map((t) => [t.locale, abs(href(t.locale, 'blog', t.slug))]));
     out.push({ url: abs(href(p.locale, 'blog', p.slug)), lastModified: new Date(p.date), alternates: { languages }, priority: 0.6 });
   }

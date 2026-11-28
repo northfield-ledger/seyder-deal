@@ -9,7 +9,15 @@ import { fmtDate } from '@/components/prices';
 import { ProcTable } from '@/components/proc';
 
 export const dynamic = 'force-dynamic';
-type SP = { c?: string; s?: string; d?: string; k?: string; e?: string; a?: string; p?: string; alert?: string };
+
+const Q: Record<Locale, [string, string]> = {
+  fr: ['Activité, mot-clé ou nom de société', 'mode, restaurant, transport, boulangerie...'],
+  en: ['Activity, keyword or company name', 'mode, restaurant, transport...'],
+  de: ['Tätigkeit, Stichwort oder Firmenname', 'mode, restaurant, transport...'],
+  es: ['Actividad, palabra clave o nombre', 'mode, restaurant, transport...'],
+  it: ['Attività, parola chiave o nome', 'mode, restaurant, transport...'],
+};
+type SP = { q?: string; c?: string; s?: string; d?: string; k?: string; e?: string; a?: string; p?: string; alert?: string };
 type P = { params: Promise<{ locale: Locale }>; searchParams: Promise<SP> };
 
 function clean(sp: SP) {
@@ -19,8 +27,9 @@ function clean(sp: SP) {
   const kind = sp.k === 'rj' || sp.k === 'sv' || sp.k === 'lj' || sp.k === 'bk' || sp.k === 'rs' ? sp.k : '';
   const staff = sp.e === '10' || sp.e === '50' ? sp.e : '';
   const withAccounts = sp.a === '1';
+  const q = (sp.q || '').trim().slice(0, 60);
   const page = Math.min(200, Math.max(1, parseInt(sp.p || '1', 10) || 1));
-  return { country, sector, dept, kind, staff, withAccounts, page, filtered: !!(country || sector || dept || kind || staff || withAccounts) };
+  return { q, country, sector, dept, kind, staff, withAccounts, page, filtered: !!(q || country || sector || dept || kind || staff || withAccounts) };
 }
 
 export async function generateMetadata({ params, searchParams }: P): Promise<Metadata> {
@@ -46,6 +55,7 @@ export default async function Distressed({ params, searchParams }: P) {
   const base = href(locale, 'distressed');
   const qs = (page: number) => {
     const q = new URLSearchParams();
+    if (f.q) q.set('q', f.q);
     if (f.country) q.set('c', f.country);
     if (f.sector) q.set('s', f.sector);
     if (f.dept) q.set('d', f.dept);
@@ -66,12 +76,43 @@ export default async function Distressed({ params, searchParams }: P) {
         <p className="empty">{d.empty}</p>
       ) : (
         <>
+          <section id="alert" className="alert-band"><h2>{d.alert.title}</h2>
+          {sp.alert === 'pending' || sp.alert === 'ok' || sp.alert === 'off' ? (
+            <p className="ok" role="status">{d.alert[sp.alert]}</p>
+          ) : (
+            <form className="band-form" action={subscribeAlert}>
+              {sp.alert === 'error' && <p className="err" role="alert">{d.alert.error}</p>}
+              <p className="muted small">{d.alert.intro}</p>
+              <input type="hidden" name="locale" value={locale} />
+              <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden />
+                <label>{d.filters.sector}
+                  <select name="sector" defaultValue={f.sector}>
+                    <option value="">{d.alert.anySector}</option>
+                    {SECTOR_KEYS.map((s) => <option key={s} value={s}>{sectorName(s, locale)}</option>)}
+                  </select>
+                </label>
+                <label>{d.filters.dept}
+                  <select name="dept" defaultValue={f.dept}>
+                    <option value="">{d.alert.anyDept}</option>
+                    {o.depts.map((x) => <option key={x.k} value={x.k}>{x.k} {x.name}</option>)}
+                  </select>
+                </label>
+              <label>{d.alert.email}<input name="email" type="email" required maxLength={200} autoComplete="email" /></label>
+              <label className="check"><input type="checkbox" name="consent" required /> {d.alert.consent}</label>
+              <button className="btn" type="submit">{d.alert.submit}</button>
+            </form>
+          )}
+          </section>
           <p className="kpis">
             <span><strong>{o.total.toLocaleString(locale)}</strong> {d.kpi}</span>
             {Object.keys(o.byCountry).length > 1 ? Object.entries(o.byCountry).sort((a, b) => b[1] - a[1]).map(([c, n]) => <span key={c}>{countryName(c, locale)} : <strong>{n.toLocaleString(locale)}</strong></span>) : (['rj', 'sv', 'lj'] as const).map((k) => o.byKind[k] ? <span key={k}>{d.kinds[k]} : <strong>{o.byKind[k].toLocaleString(locale)}</strong></span> : null)}
             <span>{d.updated} : <strong>{fmtDate(o.last, locale)}</strong></span>
           </p>
           <form className="filters" action={base} method="get">
+            <div className="searchbar wide">
+              <input type="search" name="q" defaultValue={f.q} maxLength={60} placeholder={`${Q[locale][0]} : ${Q[locale][1]}`} aria-label={Q[locale][0]} />
+              <button className="btn" type="submit">{d.filters.submit}</button>
+            </div>
             {Object.keys(o.byCountry).length > 1 && (
               <label>{d.countryLabel}
                 <select name="c" defaultValue={f.country}>
@@ -106,7 +147,6 @@ export default async function Distressed({ params, searchParams }: P) {
               </select>
             </label>
             <label className="check"><input type="checkbox" name="a" value="1" defaultChecked={f.withAccounts} /> {d.filters.accounts}</label>
-            <button className="btn" type="submit">{d.filters.submit}</button>
             {f.filtered && <Link href={base}>{d.filters.reset}</Link>}
           </form>
           <h2>{f.filtered ? d.results(res.total) : d.operating}</h2>
@@ -117,35 +157,6 @@ export default async function Distressed({ params, searchParams }: P) {
               <span className="muted">{f.page} / {pages}</span>
               {f.page < pages && <Link className="btn small ghost" href={qs(f.page + 1)} rel="next">{d.next} →</Link>}
             </p>
-          )}
-
-          <h2 id="alert">{d.alert.title}</h2>
-          {sp.alert === 'pending' || sp.alert === 'ok' || sp.alert === 'off' ? (
-            <p className="ok" role="status">{d.alert[sp.alert]}</p>
-          ) : (
-            <form className="form" action={subscribeAlert}>
-              {sp.alert === 'error' && <p className="err" role="alert">{d.alert.error}</p>}
-              <p className="muted small">{d.alert.intro}</p>
-              <input type="hidden" name="locale" value={locale} />
-              <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden />
-              <div className="row">
-                <label>{d.filters.sector}
-                  <select name="sector" defaultValue={f.sector}>
-                    <option value="">{d.alert.anySector}</option>
-                    {SECTOR_KEYS.map((s) => <option key={s} value={s}>{sectorName(s, locale)}</option>)}
-                  </select>
-                </label>
-                <label>{d.filters.dept}
-                  <select name="dept" defaultValue={f.dept}>
-                    <option value="">{d.alert.anyDept}</option>
-                    {o.depts.map((x) => <option key={x.k} value={x.k}>{x.k} {x.name}</option>)}
-                  </select>
-                </label>
-              </div>
-              <label>{d.alert.email}<input name="email" type="email" required maxLength={200} autoComplete="email" /></label>
-              <label className="check"><input type="checkbox" name="consent" required /> {d.alert.consent}</label>
-              <button className="btn" type="submit">{d.alert.submit}</button>
-            </form>
           )}
 
           <p style={{ marginTop: 28 }}><Link className="btn ghost" href={href(locale, 'confidential')}>{d.cta}</Link></p>

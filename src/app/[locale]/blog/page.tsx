@@ -4,6 +4,8 @@ import { alternates, href, Locale } from '@/lib/i18n';
 import { t } from '@/lib/dict';
 import { postsFor } from '@/lib/blog';
 
+export const dynamic = 'force-dynamic';
+
 type P = { params: Promise<{ locale: Locale }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {

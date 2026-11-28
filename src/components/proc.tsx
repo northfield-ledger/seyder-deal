@@ -2,6 +2,7 @@ import { Locale } from '@/lib/i18n';
 import { staffLabel, t5 } from '@/lib/dict5';
 import { countryName, sectorName } from '@/lib/taxonomy';
 import type { Fin, ProcRow } from '@/lib/bodacc';
+import { nafLabel } from '@/lib/naf';
 import { fmtDate } from '@/components/prices';
 
 function eur(n: number | null, locale: Locale): string {
@@ -33,7 +34,7 @@ export function ProcTable({ rows, locale, withDept = false }: { rows: ProcRow[];
         <tbody>
           {rows.map((r) => (
             <tr key={r.siren}>
-              <td><strong lang="fr">{r.name}</strong><br /><span className="muted small">{r.country === 'FR' ? `${sectorName(r.sector, locale)} · ` : ''}<span>{r.city}{r.country === 'FR' ? (withDept && r.dept ? ` (${r.dept})` : '') : `${r.city ? ', ' : ''}${countryName(r.country, locale)}`}</span></span></td>
+              <td><strong lang="fr">{r.name}</strong><br /><span className="muted small">{r.country === 'FR' ? `${(locale === 'fr' && nafLabel(r.naf)) || sectorName(r.sector, locale)} · ` : ''}<span>{r.city}{r.country === 'FR' ? (withDept && r.dept ? ` (${r.dept})` : '') : `${r.city ? ', ' : ''}${countryName(r.country, locale)}`}</span></span></td>
               <td>{d.kinds[r.kind]}{r.tribunal ? <><br /><span className="muted small" lang="fr">{r.tribunal}</span></> : null}</td>
               <td>{r.country === 'FR' ? <Accounts fin={r.fin} locale={locale} /> : null}</td>
               <td className="num">{r.country === 'FR' ? staffLabel(r.staff, locale) : ''}</td>

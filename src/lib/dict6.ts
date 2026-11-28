@@ -1,0 +1,193 @@
+import type { Locale } from './i18n';
+
+type Fin = {
+  title: string; meta: string; intro: string;
+  price: string; equity: string; vendor: string; rate: string; years: string; ebitda: string;
+  debt: string; annuity: string; monthly: string; interest: string; equityShare: string; leverage: string; coverage: string;
+  ok: string; tight: string; weak: string; note: string;
+  faq: [string, string][];
+};
+type Base = {
+  nav: string; hubTitle: string; hubMeta: string; hubIntro: string; open: string;
+  valTitle: string; valText: string; disclaimer: string; faqTitle: string; howTitle: string; sources: string; checked: string;
+  fin: Fin;
+};
+
+type QA = [string, string][];
+type Extra = { faq: QA; src: QA } & Record<string, string | QA>;
+
+const fr = {
+  nav: 'Simulateurs',
+  hubTitle: 'Simulateurs gratuits pour acheter ou vendre une entreprise',
+  hubMeta: "Simulateurs gratuits : valorisation, frais de cession de fonds de commerce, droits d'enregistrement, plus-value de cession, financement de reprise.",
+  hubIntro: "Des calculs immédiats, sans inscription, fondés sur les barèmes officiels en vigueur. Chaque simulateur indique sa formule et ses sources.",
+  open: 'Ouvrir le simulateur',
+  valTitle: "Valorisation d'entreprise",
+  valText: "Fourchette de valeur par la méthode du multiple d'EBE, dette nette déduite.",
+  disclaimer: "Résultat indicatif, qui ne remplace pas le conseil d'un avocat, d'un notaire ou d'un expert-comptable.",
+  faqTitle: 'Questions fréquentes',
+  howTitle: 'Comment le calcul est fait',
+  sources: 'Sources officielles',
+  checked: 'Barèmes vérifiés le 28 novembre 2026.',
+  fin: {
+    title: "Simulateur de financement de reprise d'entreprise",
+    meta: "Calculez la dette, l'annuité et le poids du remboursement sur l'EBE pour racheter une entreprise, avec ou sans crédit-vendeur. Gratuit, immédiat.",
+    intro: "Indiquez le prix, votre apport et l'EBE de la cible : le simulateur calcule l'emprunt nécessaire, l'annuité et la marge de sécurité du remboursement.",
+    price: 'Prix de cession (€)', equity: 'Apport personnel (€)', vendor: 'Crédit-vendeur (€)', rate: "Taux d'intérêt annuel (%)", years: 'Durée du prêt (années)', ebitda: 'EBE annuel de la cible (€)',
+    debt: 'Emprunt bancaire', annuity: 'Annuité', monthly: 'Mensualité', interest: 'Coût total des intérêts', equityShare: 'Apport en % du prix', leverage: 'Dette / EBE', coverage: 'EBE / annuité',
+    ok: "L'EBE couvre l'annuité avec une marge confortable.", tight: "Marge étroite : un mauvais exercice suffit à tendre la trésorerie.", weak: "L'EBE ne couvre pas assez l'annuité : il faut plus d'apport, un prix plus bas ou une durée plus longue.",
+    note: "Repères Seyder Deal : confortable au-dessus de 1,5 fois, étroit entre 1,2 et 1,5, insuffisant en dessous. Chaque banque applique sa propre grille. Le remboursement du crédit-vendeur n'est pas inclus dans l'annuité.",
+    faq: [
+      ["Peut-on racheter une entreprise sans apport ?", "C'est rare. Les banques demandent presque toujours un apport, que l'on peut compléter par un prêt d'honneur, un crédit-vendeur ou l'entrée d'un investisseur. Sans aucun apport, le dossier repose entièrement sur la capacité de remboursement de la cible, ce que peu de prêteurs acceptent."],
+      ["Qu'est-ce qu'un crédit-vendeur ?", "Le cédant accepte qu'une partie du prix lui soit payée plus tard, selon un échéancier prévu dans l'acte. Il réduit l'emprunt bancaire et montre que le vendeur croit à la continuité de son affaire."],
+      ["Pourquoi comparer l'annuité à l'EBE ?", "L'EBE est la ressource qui sert à rembourser. Il faut encore en déduire l'impôt sur les sociétés, les investissements et la variation du besoin en fonds de roulement : une couverture de 1 ne suffit donc jamais."],
+    ],
+  },
+  fonds: {
+    title: 'Frais de cession de fonds de commerce : simulateur des droits d\'enregistrement',
+    meta: "Calculez les droits d'enregistrement d'une cession de fonds de commerce : barème 2026 par tranches (0 %, 3 %, 5 %), minimum de 25 €, abattement de 500 000 €.",
+    intro: "Saisissez le prix du fonds, hors marchandises neuves : le simulateur applique le barème par tranches de l'article 719 du code général des impôts.",
+    price: 'Prix du fonds hors marchandises neuves (€)', family: 'Cession à un salarié ou à un proche (abattement de 500 000 €, sous conditions)',
+    t1: "Jusqu'à 23 000 € : 0 %", t2: 'De 23 000 € à 200 000 € : 3 %', t3: 'Au-delà de 200 000 € : 5 %', total: "Droits d'enregistrement", rate: 'Soit en % du prix',
+    how: "Les droits se calculent par tranches sur le prix du fonds augmenté des charges : 0 % jusqu'à 23 000 €, 3 % de 23 000 € à 200 000 €, 5 % au-delà. Le minimum de perception est de 25 €. Les marchandises neuves ne sont pas soumises à ces droits. L'acquéreur paie en principe, sauf clause contraire dans l'acte. S'ajoutent les honoraires de rédaction, l'annonce légale et la publication au BODACC, qui ne sont pas calculés ici.",
+    faq: [
+      ["Qui paie les droits d'enregistrement d'un fonds de commerce ?", "L'acquéreur, sauf si l'acte prévoit que le cédant en prend tout ou partie à sa charge."],
+      ["Qu'est-ce que l'abattement de 500 000 € ?", "Il s'applique à la cession à un salarié en CDI à temps plein depuis au moins deux ans, à un apprenti, ou à un proche (conjoint, partenaire de PACS, ascendants, descendants, frères et sœurs). Le cédant doit détenir le fonds depuis plus de deux ans et le repreneur l'exploiter et le diriger pendant cinq ans."],
+      ["Existe-t-il un taux réduit ?", "Oui, dans certaines zones (France ruralités revitalisation notamment) : pour la fraction comprise entre 23 000 € et 107 000 €, le taux passe de 3 % à 1 % si le repreneur s'engage à exploiter le fonds pendant cinq ans. Ce cas n'est pas calculé ici."],
+    ],
+    src: [['impots.gouv.fr : cession de fonds de commerce', 'https://www.impots.gouv.fr/professionnel/cession-de-fonds-de-commerce'], ['BOFiP : droits sur les cessions de fonds de commerce', 'https://bofip.impots.gouv.fr/bofip/2656-PGP.html']],
+  },
+  shares: {
+    title: "Droits d'enregistrement d'une cession de parts sociales ou d'actions : simulateur",
+    meta: "Calculez les droits d'enregistrement d'une cession de titres : 0,1 % pour les actions (SAS, SA), 3 % après abattement pour les parts sociales (SARL), 5 % en immobilier.",
+    intro: "Le taux dépend de la forme de la société : actions, parts sociales ou société à prépondérance immobilière.",
+    kind: 'Titres cédés', actions: 'Actions (SAS, SA) : 0,1 %', parts: 'Parts sociales (SARL, SNC) : 3 %', immo: 'Société à prépondérance immobilière : 5 %',
+    price: 'Prix de cession (€)', sold: 'Nombre de parts cédées', totalParts: 'Nombre total de parts de la société',
+    allowance: 'Abattement', base: 'Base taxable', total: "Droits d'enregistrement",
+    how: "Actions : 0,1 % du prix. Parts sociales : 3 % du prix après un abattement égal à 23 000 € multiplié par le nombre de parts cédées et divisé par le nombre total de parts. Sociétés à prépondérance immobilière : 5 % du prix. Le minimum de perception est de 25 €. Les droits sont payés par l'acquéreur, sauf convention contraire.",
+    faq: [
+      ["Pourquoi une SAS coûte-t-elle moins cher à céder qu'une SARL ?", "Parce que les actions supportent un droit de 0,1 %, contre 3 % pour les parts sociales après abattement. Sur un prix de 500 000 € pour 100 % des titres, cela fait 500 € contre 14 310 €."],
+      ["Comment se calcule l'abattement sur les parts sociales ?", "23 000 € pour 100 % du capital, au prorata des parts cédées. Pour 45 parts sur 150, l'abattement est de 6 900 €."],
+      ["Dans quel délai faut-il enregistrer la cession ?", "Dans le mois qui suit l'acte, auprès du service de l'enregistrement, avec le formulaire 2759 lorsque la cession n'est pas constatée par un acte."],
+    ],
+    src: [['BOFiP : tarif des droits sur les cessions de droits sociaux', 'https://bofip.impots.gouv.fr/bofip/3262-PGP.html'], ['Code général des impôts, article 726', 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044978804']],
+  },
+  gain: {
+    title: "Plus-value de cession d'entreprise : simulateur d'impôt (flat tax 2026)",
+    meta: "Calculez l'impôt sur la plus-value de cession de vos actions ou parts sociales : flat tax à 31,4 % en 2026, abattement de 500 000 € du dirigeant partant à la retraite.",
+    intro: "Pour un particulier qui vend les titres de sa société : impôt au prélèvement forfaitaire unique, avec ou sans abattement de départ à la retraite.",
+    price: 'Prix de cession des titres (€)', cost: "Prix d'acquisition ou de souscription (€)", retirement: 'Dirigeant partant à la retraite (abattement de 500 000 €, sous conditions)',
+    gain: 'Plus-value', ir: 'Impôt sur le revenu (12,8 %)', social: 'Prélèvements sociaux (18,6 %)', total: 'Impôt total', net: 'Net après impôt', rate: "Taux effectif sur la plus-value",
+    how: "Depuis le 1er janvier 2026, le prélèvement forfaitaire unique est de 31,4 % : 12,8 % d'impôt sur le revenu et 18,6 % de prélèvements sociaux. L'abattement fixe de 500 000 € du dirigeant partant à la retraite réduit la base de l'impôt sur le revenu, pas celle des prélèvements sociaux. Il s'applique aux cessions réalisées jusqu'au 31 décembre 2031. Ne sont pas calculés ici : l'option pour le barème progressif, la contribution exceptionnelle sur les hauts revenus, l'apport-cession et la cession par une holding.",
+    faq: [
+      ["Quel est le taux de la flat tax sur une cession d'entreprise en 2026 ?", "31,4 % de la plus-value : 12,8 % d'impôt sur le revenu et 18,6 % de prélèvements sociaux. Il était de 30 % jusqu'en 2025."],
+      ["Quelles sont les conditions de l'abattement de 500 000 € ?", "En résumé : société soumise à l'impôt sur les sociétés, titres détenus depuis au moins un an, fonction de direction exercée pendant cinq ans, détention d'au moins 25 % des droits, cession de l'intégralité des titres, départ à la retraite dans les deux ans. Les conditions complètes figurent à l'article 150-0 D ter du code général des impôts."],
+      ["Et si une holding vend les titres ?", "La plus-value relève alors de l'impôt sur les sociétés, avec le régime des titres de participation lorsque ses conditions sont réunies. Ce cas n'est pas traité par ce simulateur."],
+    ],
+    src: [['impots.gouv.fr : imposition des plus-values mobilières', 'https://www.impots.gouv.fr/particulier/questions/jai-realise-une-plus-value-mobiliere-comment-est-elle-imposee'], ['impots.gouv.fr : dirigeant partant à la retraite', 'https://www.impots.gouv.fr/professionnel/questions/dirigeant-de-societe-je-cede-mes-parts-pour-partir-en-retraite-puis-je']],
+  },
+} satisfies Base & Record<'fonds' | 'shares' | 'gain', Extra>;
+
+const en: Base = {
+  nav: 'Calculators',
+  hubTitle: 'Free calculators for buying or selling a business',
+  hubMeta: 'Free calculators: business valuation and acquisition financing. Instant results, formulas shown.',
+  hubIntro: 'Instant results, no sign-up. Each calculator shows its formula.',
+  open: 'Open the calculator',
+  valTitle: 'Business valuation', valText: 'Value range using the EBITDA multiple method, net debt deducted.',
+  disclaimer: 'Indicative result. It does not replace advice from a lawyer or an accountant.',
+  faqTitle: 'Frequently asked questions', howTitle: 'How it is calculated', sources: 'Official sources', checked: '',
+  fin: {
+    title: 'Business acquisition loan calculator',
+    meta: 'Work out the loan, yearly repayment and debt cover needed to buy a business, with or without vendor finance. Free and instant.',
+    intro: 'Enter the price, your equity and the target EBITDA: the calculator gives the loan needed, the yearly repayment and the safety margin.',
+    price: 'Purchase price (€)', equity: 'Your equity (€)', vendor: 'Vendor finance (€)', rate: 'Yearly interest rate (%)', years: 'Loan term (years)', ebitda: 'Target yearly EBITDA (€)',
+    debt: 'Bank loan', annuity: 'Yearly repayment', monthly: 'Monthly repayment', interest: 'Total interest cost', equityShare: 'Equity as % of price', leverage: 'Debt / EBITDA', coverage: 'EBITDA / repayment',
+    ok: 'EBITDA covers the repayment with a comfortable margin.', tight: 'Thin margin: one weak year would strain cash.', weak: 'EBITDA does not cover the repayment well enough: more equity, a lower price or a longer term is needed.',
+    note: 'Seyder Deal benchmarks: comfortable above 1.5x, thin between 1.2x and 1.5x, insufficient below. Each bank applies its own rules. Vendor finance repayments are not included.',
+    faq: [
+      ['Can you buy a business with no money down?', 'Rarely. Lenders almost always ask for equity, which can be topped up with vendor finance or an investor. With no equity at all, the case rests entirely on the target cash flow, which few lenders accept.'],
+      ['What is vendor finance?', 'The seller agrees to be paid part of the price later, on a schedule set in the sale agreement. It lowers the bank loan and shows the seller trusts the business to keep performing.'],
+      ['Why compare the repayment with EBITDA?', 'EBITDA is the resource that repays the loan. Tax, capital expenditure and working capital still come out of it, so a cover of 1x is never enough.'],
+    ],
+  },
+};
+
+const de: Base = {
+  nav: 'Rechner',
+  hubTitle: 'Kostenlose Rechner für Unternehmenskauf und Unternehmensverkauf',
+  hubMeta: 'Kostenlose Rechner: Unternehmenswert berechnen und Finanzierung eines Unternehmenskaufs. Sofortiges Ergebnis, Formel offengelegt.',
+  hubIntro: 'Sofortiges Ergebnis, ohne Anmeldung. Jeder Rechner zeigt seine Formel.',
+  open: 'Rechner öffnen',
+  valTitle: 'Unternehmenswert berechnen', valText: 'Wertspanne nach dem EBITDA-Multiple-Verfahren, abzüglich Nettoverschuldung.',
+  disclaimer: 'Unverbindliches Ergebnis. Es ersetzt keine Beratung durch Anwalt oder Steuerberater.',
+  faqTitle: 'Häufige Fragen', howTitle: 'So wird gerechnet', sources: 'Offizielle Quellen', checked: '',
+  fin: {
+    title: 'Unternehmenskauf finanzieren: Rechner für Kredit und Kapitaldienst',
+    meta: 'Berechnen Sie Kreditbedarf, jährliche Rate und Kapitaldienstdeckung für einen Unternehmenskauf, mit oder ohne Verkäuferdarlehen. Kostenlos und sofort.',
+    intro: 'Kaufpreis, Eigenkapital und EBITDA des Zielunternehmens eingeben: Der Rechner zeigt Kreditbedarf, jährliche Rate und Sicherheitsmarge.',
+    price: 'Kaufpreis (€)', equity: 'Eigenkapital (€)', vendor: 'Verkäuferdarlehen (€)', rate: 'Zinssatz pro Jahr (%)', years: 'Laufzeit (Jahre)', ebitda: 'Jährliches EBITDA des Zielunternehmens (€)',
+    debt: 'Bankkredit', annuity: 'Jährliche Rate', monthly: 'Monatliche Rate', interest: 'Zinskosten gesamt', equityShare: 'Eigenkapital in % des Kaufpreises', leverage: 'Kredit / EBITDA', coverage: 'EBITDA / Rate',
+    ok: 'Das EBITDA deckt die Rate mit komfortablem Abstand.', tight: 'Knappe Marge: Ein schwaches Jahr belastet die Liquidität.', weak: 'Das EBITDA deckt die Rate nicht ausreichend: mehr Eigenkapital, ein niedrigerer Preis oder eine längere Laufzeit sind nötig.',
+    note: 'Richtwerte von Seyder Deal: komfortabel über 1,5, knapp zwischen 1,2 und 1,5, unzureichend darunter. Jede Bank wendet eigene Kriterien an. Die Tilgung des Verkäuferdarlehens ist nicht enthalten.',
+    faq: [
+      ['Kann man ein Unternehmen ohne Eigenkapital kaufen?', 'Selten. Banken verlangen fast immer Eigenkapital, das sich durch ein Verkäuferdarlehen oder einen Investor ergänzen lässt. Ganz ohne Eigenkapital hängt alles am Cashflow des Zielunternehmens, was nur wenige Kreditgeber akzeptieren.'],
+      ['Was ist ein Verkäuferdarlehen?', 'Der Verkäufer stundet einen Teil des Kaufpreises nach einem im Kaufvertrag festgelegten Plan. Das senkt den Bankkredit und zeigt, dass der Verkäufer an die Zukunft des Betriebs glaubt.'],
+      ['Warum die Rate mit dem EBITDA vergleichen?', 'Aus dem EBITDA wird der Kredit bedient. Steuern, Investitionen und Betriebskapital gehen noch davon ab, deshalb reicht eine Deckung von 1 nie aus.'],
+    ],
+  },
+};
+
+const es: Base = {
+  nav: 'Calculadoras',
+  hubTitle: 'Calculadoras gratuitas para comprar o vender una empresa',
+  hubMeta: 'Calculadoras gratuitas: valoración de empresas y financiación de la compra. Resultado inmediato, fórmula a la vista.',
+  hubIntro: 'Resultado inmediato, sin registro. Cada calculadora muestra su fórmula.',
+  open: 'Abrir la calculadora',
+  valTitle: 'Valoración de empresas', valText: 'Horquilla de valor por el método del múltiplo de EBITDA, deuda neta deducida.',
+  disclaimer: 'Resultado orientativo. No sustituye el asesoramiento de un abogado o de un asesor fiscal.',
+  faqTitle: 'Preguntas frecuentes', howTitle: 'Cómo se calcula', sources: 'Fuentes oficiales', checked: '',
+  fin: {
+    title: 'Calculadora de financiación para comprar una empresa',
+    meta: 'Calcule el préstamo, la cuota anual y la cobertura de la deuda para comprar una empresa, con o sin pago aplazado al vendedor. Gratis e inmediato.',
+    intro: 'Indique el precio, su aportación y el EBITDA de la empresa: la calculadora da el préstamo necesario, la cuota anual y el margen de seguridad.',
+    price: 'Precio de compra (€)', equity: 'Aportación propia (€)', vendor: 'Pago aplazado al vendedor (€)', rate: 'Tipo de interés anual (%)', years: 'Plazo del préstamo (años)', ebitda: 'EBITDA anual de la empresa (€)',
+    debt: 'Préstamo bancario', annuity: 'Cuota anual', monthly: 'Cuota mensual', interest: 'Coste total de intereses', equityShare: 'Aportación en % del precio', leverage: 'Deuda / EBITDA', coverage: 'EBITDA / cuota',
+    ok: 'El EBITDA cubre la cuota con un margen cómodo.', tight: 'Margen estrecho: un mal ejercicio tensaría la tesorería.', weak: 'El EBITDA no cubre bien la cuota: hace falta más aportación, un precio menor o un plazo más largo.',
+    note: 'Referencias de Seyder Deal: cómodo por encima de 1,5, estrecho entre 1,2 y 1,5, insuficiente por debajo. Cada banco aplica sus propios criterios. La devolución del pago aplazado no está incluida.',
+    faq: [
+      ['¿Se puede comprar una empresa sin aportación?', 'Rara vez. Los bancos piden casi siempre una aportación, que puede completarse con un pago aplazado al vendedor o con un inversor. Sin ninguna aportación, todo depende de la caja de la empresa, algo que pocos prestamistas aceptan.'],
+      ['¿Qué es el pago aplazado al vendedor?', 'El vendedor acepta cobrar parte del precio más tarde, según un calendario fijado en el contrato. Reduce el préstamo bancario y muestra que confía en la continuidad del negocio.'],
+      ['¿Por qué comparar la cuota con el EBITDA?', 'El EBITDA es el recurso que devuelve el préstamo. Aún hay que restar impuestos, inversiones y capital circulante, por eso una cobertura de 1 nunca basta.'],
+    ],
+  },
+};
+
+const it: Base = {
+  nav: 'Calcolatori',
+  hubTitle: "Calcolatori gratuiti per comprare o vendere un'azienda",
+  hubMeta: "Calcolatori gratuiti: valutazione d'azienda e finanziamento dell'acquisto. Risultato immediato, formula in chiaro.",
+  hubIntro: 'Risultato immediato, senza registrazione. Ogni calcolatore mostra la sua formula.',
+  open: 'Apri il calcolatore',
+  valTitle: "Valutazione d'azienda", valText: "Forchetta di valore con il metodo del multiplo dell'EBITDA, debito netto dedotto.",
+  disclaimer: 'Risultato indicativo. Non sostituisce la consulenza di un avvocato o di un commercialista.',
+  faqTitle: 'Domande frequenti', howTitle: 'Come si calcola', sources: 'Fonti ufficiali', checked: '',
+  fin: {
+    title: "Calcolatore del finanziamento per comprare un'azienda",
+    meta: "Calcola il prestito, la rata annua e la copertura del debito per comprare un'azienda, con o senza dilazione del venditore. Gratis e immediato.",
+    intro: "Inserisci il prezzo, il tuo apporto e l'EBITDA dell'azienda: il calcolatore indica il prestito necessario, la rata annua e il margine di sicurezza.",
+    price: 'Prezzo di acquisto (€)', equity: 'Apporto personale (€)', vendor: 'Dilazione del venditore (€)', rate: 'Tasso di interesse annuo (%)', years: 'Durata del prestito (anni)', ebitda: "EBITDA annuo dell'azienda (€)",
+    debt: 'Prestito bancario', annuity: 'Rata annua', monthly: 'Rata mensile', interest: 'Costo totale degli interessi', equityShare: 'Apporto in % del prezzo', leverage: 'Debito / EBITDA', coverage: 'EBITDA / rata',
+    ok: "L'EBITDA copre la rata con un margine comodo.", tight: 'Margine stretto: un esercizio debole metterebbe sotto pressione la cassa.', weak: "L'EBITDA non copre abbastanza la rata: serve più apporto, un prezzo più basso o una durata più lunga.",
+    note: 'Riferimenti Seyder Deal: comodo sopra 1,5, stretto tra 1,2 e 1,5, insufficiente sotto. Ogni banca applica i propri criteri. Il rimborso della dilazione del venditore non è incluso.',
+    faq: [
+      ["Si può comprare un'azienda senza apporto?", "Raramente. Le banche chiedono quasi sempre un apporto, che si può integrare con una dilazione del venditore o con un investitore. Senza alcun apporto tutto dipende dalla cassa dell'azienda, cosa che pochi finanziatori accettano."],
+      ['Che cos\'è la dilazione del venditore?', "Il venditore accetta di incassare parte del prezzo più tardi, secondo un piano fissato nel contratto. Riduce il prestito bancario e mostra che crede nella continuità dell'attività."],
+      ["Perché confrontare la rata con l'EBITDA?", "L'EBITDA è la risorsa che rimborsa il prestito. Vanno ancora tolti imposte, investimenti e capitale circolante, quindi una copertura di 1 non basta mai."],
+    ],
+  },
+};
+
+export type ToolsDict = Base & Partial<Pick<typeof fr, 'fonds' | 'shares' | 'gain'>>;
+const all: Record<Locale, ToolsDict> = { fr, en, de, es, it };
+export const t6 = (l: Locale): ToolsDict => all[l];
