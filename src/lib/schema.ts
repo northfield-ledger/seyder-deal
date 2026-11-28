@@ -68,4 +68,32 @@ create table if not exists kv (
   updated_at timestamptz not null default now()
 );
 
+-- Procédures collectives publiées au BODACC (personnes morales uniquement, une ligne par SIREN).
+create table if not exists bodacc_proc (
+  siren      text primary key,
+  notice_id  text,
+  pub_date   date not null,
+  kind       text not null,    -- rj (redressement), sv (sauvegarde), lj (liquidation)
+  nature     text,             -- libellé officiel du jugement
+  name       text not null,
+  dept       text,
+  dept_name  text,
+  city       text,
+  postcode   text,
+  tribunal   text,
+  sector     text not null default 'other',
+  naf        text,
+  staff      text,
+  enriched   boolean not null default false,
+  url        text,
+  created_at timestamptz not null default now()
+);
+create index if not exists bodacc_proc_dept_idx on bodacc_proc (dept, pub_date desc);
+create index if not exists bodacc_proc_todo_idx on bodacc_proc (enriched) where not enriched;
+
+create table if not exists bodacc_proc_closed (
+  siren       text primary key,
+  closed_date date not null
+);
+
 `;

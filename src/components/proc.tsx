@@ -1,0 +1,27 @@
+import { Locale } from '@/lib/i18n';
+import { staffLabel, t5 } from '@/lib/dict5';
+import { sectorName } from '@/lib/taxonomy';
+import type { ProcRow } from '@/lib/bodacc';
+import { fmtDate } from '@/components/prices';
+
+export function ProcTable({ rows, locale, withDept = false }: { rows: ProcRow[]; locale: Locale; withDept?: boolean }) {
+  const d = t5(locale);
+  return (
+    <div className="table-wrap">
+      <table className="data">
+        <thead><tr><th>{d.company}</th><th>{d.procedure}</th><th className="num">{d.staff}</th><th>{d.date}</th><th></th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.siren}>
+              <td><strong lang="fr">{r.name}</strong><br /><span className="muted small">{sectorName(r.sector, locale)} · <span lang="fr">{r.city}{withDept && r.dept ? ` (${r.dept})` : ''}</span></span></td>
+              <td>{d.kinds[r.kind]}{r.tribunal ? <><br /><span className="muted small" lang="fr">{r.tribunal}</span></> : null}</td>
+              <td className="num">{staffLabel(r.staff, locale)}</td>
+              <td className="nowrap">{fmtDate(r.pub_date, locale)}</td>
+              <td className="nowrap">{r.url ? <a href={r.url} rel="noopener nofollow" target="_blank">{d.notice} ↗</a> : null}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

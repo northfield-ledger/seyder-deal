@@ -75,5 +75,12 @@
     "de": "partner",
     "es": "socios",
     "it": "partner"
+  },
+  "distressed": {
+    "fr": "reprises-a-la-barre",
+    "en": "distressed-businesses",
+    "de": "insolvenzen",
+    "es": "empresas-en-concurso",
+    "it": "aziende-in-crisi"
   }
 }

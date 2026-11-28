@@ -5,6 +5,9 @@ import { t } from '@/lib/dict';
 import { t2 } from '@/lib/dict2';
 import { countriesSorted, countrySlug, SECTOR_KEYS, sectorName, sectorSlug } from '@/lib/taxonomy';
 import { searchListings } from '@/lib/store';
+import { bodaccOverview, procOverview } from '@/lib/bodacc';
+import { t3 } from '@/lib/dict3';
+import { t5 } from '@/lib/dict5';
 import { JsonLd, ListingGrid, SearchForm } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +23,7 @@ export default async function Home({ params }: P) {
   const { locale } = await params;
   const d = t(locale);
   const d2 = t2(locale);
-  const { items } = await searchListings({ limit: 6 });
+  const [{ items }, prices, proc] = await Promise.all([searchListings({ limit: 6 }), bodaccOverview().catch(() => null), procOverview().catch(() => null)]);
   return (
     <>
       <section className="hero">
@@ -29,6 +32,12 @@ export default async function Home({ params }: P) {
           <p className="lead">{d.heroSub}</p>
           <SearchForm locale={locale} />
           <p><Link className="link-strong" href={href(locale, 'sell')}>{d.sellCta} →</Link></p>
+          {(prices?.priced || proc?.total) ? (
+            <p className="kpis">
+              {prices?.priced ? <Link href={href(locale, 'prices')}><strong>{prices.priced.toLocaleString(locale)}</strong> {t3(locale).kpiSales} →</Link> : null}
+              {proc?.total ? <Link href={href(locale, 'distressed')}><strong>{proc.total.toLocaleString(locale)}</strong> {t5(locale).kpi} →</Link> : null}
+            </p>
+          ) : null}
         </div>
       </section>
 

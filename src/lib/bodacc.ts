@@ -152,9 +152,8 @@ async function kvSet(k: string, v: string): Promise<void> {
 }
 
 /** Importe les avis de vente parus dans [from, to[. Retourne le nombre d'avis enregistrés. */
-export async function importWindow(from: string, to: string): Promise<number> {
-  if (!db) return 0;
-  const where = `familleavis="vente" and dateparution>=date'${from}' and dateparution<date'${to}'`;
+async function fetchNotices(famille: string, from: string, to: string): Promise<Record<string, unknown>[]> {
+  const where = `familleavis="${famille}" and dateparution>=date'${from}' and dateparution<date'${to}'`;
   const res = await fetch(`${API}?${new URLSearchParams({ where, limit: '-1' })}`, {
     headers: { 'User-Agent': 'SeyderDeal/1.0 (+https://seyder-deal.com)' },
     cache: 'no-store',
@@ -163,6 +162,12 @@ export async function importWindow(from: string, to: string): Promise<number> {
   if (!res.ok) throw new Error(`BODACC HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
   const data: unknown = await res.json();
   if (!Array.isArray(data)) throw new Error('BODACC : réponse inattendue');
+  return data as Record<string, unknown>[];
+}
+
+export async function importWindow(from: string, to: string): Promise<number> {
+  if (!db) return 0;
+  const data = await fetchNotices('vente', from, to);
   const byId = new Map<string, Sale>();
   for (const r of data) {
     const s = toSale(r as Record<string, unknown>);
@@ -182,34 +187,60 @@ export async function importWindow(from: string, to: string): Promise<number> {
 
 let busy = false;
 let retryAfter = 0;
+let turn = 0;
+
+type Job = { key: string; since: () => string; run: (from: string, to: string) => Promise<number> };
+const JOBS: Job[] = [
+  { key: 'bodacc', since: () => BODACC_SINCE, run: importWindow },
+  { key: 'proc', since: () => addDays(iso(new Date()), -PROC_DAYS), run: (f, t) => importProc(f, t) },
+];
 
 async function tick(): Promise<void> {
   if (!db || busy || Date.now() < retryAfter) return;
   busy = true;
+  let key = '';
   try {
     const today = iso(new Date());
-    const last = await kvGet('bodacc_last_sync');
-    if (!last || Date.now() - Date.parse(last) > SYNC_EVERY_MS) {
-      const from = addDays(today, -10);
-      const n = await importWindow(from, addDays(today, 1));
-      await kvSet('bodacc_last_sync', new Date().toISOString());
-      await kvSet('bodacc_last_sync_count', String(n));
-      if (!(await kvGet('bodacc_cursor'))) await kvSet('bodacc_cursor', from);
-    } else {
-      const cursor = await kvGet('bodacc_cursor');
-      if (cursor && cursor > BODACC_SINCE) {
-        const prev = addDays(cursor, -WINDOW_DAYS);
-        const from = prev < BODACC_SINCE ? BODACC_SINCE : prev;
-        await importWindow(from, cursor);
-        await kvSet('bodacc_cursor', from);
+    let done = false;
+    // 1. Synchronisation des 10 derniers jours, toutes les 6 heures, pour chaque flux.
+    for (const j of JOBS) {
+      key = j.key;
+      const last = await kvGet(`${j.key}_last_sync`);
+      if (!last || Date.now() - Date.parse(last) > SYNC_EVERY_MS) {
+        const from = addDays(today, -10);
+        const n = await j.run(from, addDays(today, 1));
+        await kvSet(`${j.key}_last_sync`, new Date().toISOString());
+        await kvSet(`${j.key}_last_sync_count`, String(n));
+        if (!(await kvGet(`${j.key}_cursor`))) await kvSet(`${j.key}_cursor`, from);
+        done = true;
+        break;
       }
     }
+    // 2. Sinon, une semaine d'historique pour l'un des flux, à tour de rôle.
+    if (!done) {
+      for (let i = 0; i < JOBS.length; i++) {
+        const j = JOBS[(turn + i) % JOBS.length];
+        key = j.key;
+        const cursor = await kvGet(`${j.key}_cursor`);
+        const since = j.since();
+        if (cursor && cursor > since) {
+          const prev = addDays(cursor, -WINDOW_DAYS);
+          const from = prev < since ? since : prev;
+          await j.run(from, cursor);
+          await kvSet(`${j.key}_cursor`, from);
+          break;
+        }
+      }
+      turn++;
+    }
+    key = 'enrich';
+    await enrichProc(25);
     await kvSet('bodacc_last_error', '');
   } catch (e) {
     retryAfter = Date.now() + 15 * 60 * 1000;
-    console.error('bodacc', (e as Error).message);
+    console.error('bodacc', key, (e as Error).message);
     try {
-      await kvSet('bodacc_last_error', `${new Date().toISOString()} ${(e as Error).message}`.slice(0, 500));
+      await kvSet('bodacc_last_error', `${new Date().toISOString()} [${key}] ${(e as Error).message}`.slice(0, 500));
     } catch {}
   } finally {
     busy = false;
@@ -314,6 +345,179 @@ export async function bodaccStatus() {
     lastSync: await kvGet('bodacc_last_sync'),
     lastSyncCount: await kvGet('bodacc_last_sync_count'),
     lastError: await kvGet('bodacc_last_error'),
+    proc: (await db<{ total: number; enriched: number; last: string | null }[]>`select count(*)::int as total, count(*) filter (where enriched)::int as enriched, max(pub_date)::text as last from bodacc_proc`)[0],
+    procCursor: await kvGet('proc_cursor'),
     sample,
   };
+}
+
+// --- Procédures collectives : entreprises en redressement, sauvegarde ou liquidation ---
+
+/** Durée d'affichage après le jugement d'ouverture. */
+export const PROC_DAYS = 180;
+const SIRENE_API = 'https://recherche-entreprises.api.gouv.fr/search';
+
+const CLOSE_RE = /cl[ôo]ture|arr[êe]tant|plan de (cession|redressement|sauvegarde|continuation)|extinction|r[ée]solution du plan|fin de la proc/i;
+const OPEN_RE = /ouverture|conversion|prononçant|prononcant/i;
+
+export type ProcKind = 'rj' | 'sv' | 'lj';
+export function procKind(nature: string): ProcKind | 'close' | null {
+  if (CLOSE_RE.test(nature)) return 'close';
+  if (!OPEN_RE.test(nature)) return null;
+  if (/liquidation/i.test(nature)) return 'lj';
+  if (/redressement/i.test(nature)) return 'rj';
+  if (/sauvegarde/i.test(nature)) return 'sv';
+  return null;
+}
+
+/** Vrai si la clé existe quelque part dans l'objet (sert à écarter les personnes physiques). */
+function hasKey(o: unknown, key: string, depth = 0): boolean {
+  const v = asObj(o);
+  if (v == null || typeof v !== 'object' || depth > 6) return false;
+  if (Array.isArray(v)) return v.some((x) => hasKey(x, key, depth + 1));
+  return Object.entries(v as Record<string, unknown>).some(([k, val]) => k.toLowerCase() === key || hasKey(val, key, depth + 1));
+}
+
+type Proc = { siren: string; notice_id: string; pub_date: string; kind: ProcKind; nature: string; name: string; dept: string | null; dept_name: string | null; city: string | null; postcode: string | null; tribunal: string | null; url: string | null };
+
+export function toProc(r: Record<string, unknown>): { proc?: Proc; closed?: { siren: string; date: string } } {
+  const date = str(r.dateparution)?.slice(0, 10);
+  const reg = Array.isArray(r.registre) ? r.registre.join(',') : String(r.registre ?? '');
+  const siren = reg.replace(/\s/g, '').match(/\d{9}/)?.[0];
+  if (!date || !siren) return {};
+  const j = asObj(r.jugement);
+  const nature = [deepFind(j, 'nature'), deepFind(j, 'type'), deepFind(j, 'famille')].filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 300);
+  const kind = procKind(nature);
+  if (kind === 'close') return { closed: { siren, date } };
+  if (!kind) return {};
+  // Personnes morales uniquement : une dénomination sociale, et aucun prénom dans l'avis.
+  const people = asObj(r.listepersonnes);
+  const name = deepFind(people, 'denomination');
+  if (!name || hasKey(people, 'prenom') || /^pp$/i.test(deepFind(people, 'typepersonne') || '')) return {};
+  return {
+    proc: {
+      siren,
+      notice_id: str(r.id) || `${siren}-${date}`,
+      pub_date: date,
+      kind,
+      nature: (deepFind(j, 'nature') || nature).slice(0, 200),
+      name: name.replace(/\s+/g, ' ').slice(0, 160),
+      dept: str(r.numerodepartement)?.toUpperCase() ?? null,
+      dept_name: str(r.departement_nom_officiel),
+      city: str(r.ville),
+      postcode: str(r.cp),
+      tribunal: str(r.tribunal),
+      url: str(r.url_complete),
+    },
+  };
+}
+
+export async function importProc(from: string, to: string): Promise<number> {
+  if (!db) return 0;
+  const data = await fetchNotices('collective', from, to);
+  const open = new Map<string, Proc>();
+  const closed = new Map<string, string>();
+  for (const r of data) {
+    const { proc, closed: c } = toProc(r);
+    if (c && (closed.get(c.siren) || '') < c.date) closed.set(c.siren, c.date);
+    if (proc && (open.get(proc.siren)?.pub_date || '') <= proc.pub_date) open.set(proc.siren, proc);
+  }
+  const cl = [...closed].map(([siren, closed_date]) => ({ siren, closed_date }));
+  for (let i = 0; i < cl.length; i += 1000) {
+    await db`insert into bodacc_proc_closed ${db(cl.slice(i, i + 1000))}
+      on conflict (siren) do update set closed_date = greatest(bodacc_proc_closed.closed_date, excluded.closed_date)`;
+  }
+  const rows = [...open.values()];
+  for (let i = 0; i < rows.length; i += 500) {
+    await db`insert into bodacc_proc ${db(rows.slice(i, i + 500))}
+      on conflict (siren) do update set
+        notice_id = excluded.notice_id, pub_date = excluded.pub_date, kind = excluded.kind, nature = excluded.nature,
+        name = excluded.name, city = excluded.city, postcode = excluded.postcode, tribunal = excluded.tribunal, url = excluded.url
+      where excluded.pub_date >= bodacc_proc.pub_date`;
+  }
+  // Une clôture ou un plan arrêté postérieur retire l'entreprise ; les avis trop anciens sortent aussi.
+  await db`delete from bodacc_proc p using bodacc_proc_closed c where p.siren = c.siren and p.pub_date <= c.closed_date`;
+  await db`delete from bodacc_proc where pub_date < current_date - ${PROC_DAYS}::int`;
+  cache.clear();
+  return rows.length;
+}
+
+/** Secteur à partir du code NAF (deux premiers chiffres). */
+export function sectorFromNaf(naf: string | null): Sector {
+  const n = parseInt((naf || '').slice(0, 2), 10);
+  if (!Number.isFinite(n)) return 'other';
+  if ((naf || '').replace('.', '').startsWith('4791')) return 'ecommerce';
+  if (n >= 10 && n <= 12) return 'food';
+  if (n >= 13 && n <= 39) return 'industry';
+  if (n >= 41 && n <= 43) return 'construction';
+  if (n === 45) return 'crafts';
+  if (n === 46 || n === 47) return 'retail';
+  if (n >= 49 && n <= 53) return 'transport';
+  if (n === 55 || n === 56) return 'hospitality';
+  if (n >= 61 && n <= 63) return 'tech';
+  if (n >= 86 && n <= 88) return 'health';
+  if (n === 95 || n === 96) return 'crafts';
+  if ((n >= 58 && n <= 60) || (n >= 64 && n <= 85)) return 'services';
+  return 'other';
+}
+
+/** Complète secteur et effectif par l'API Recherche d'entreprises (État, données Sirene) et écarte les entreprises individuelles. */
+export async function enrichProc(max: number): Promise<number> {
+  if (!db) return 0;
+  const todo = await db<{ siren: string }[]>`select siren from bodacc_proc where not enriched order by pub_date desc limit ${max}`;
+  let n = 0;
+  for (const { siren } of todo) {
+    const res = await fetch(`${SIRENE_API}?${new URLSearchParams({ q: siren, per_page: '1' })}`, {
+      headers: { 'User-Agent': 'SeyderDeal/1.0 (+https://seyder-deal.com)' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.status === 429) break;
+    if (!res.ok) throw new Error(`Recherche d'entreprises HTTP ${res.status}`);
+    const body = (await res.json()) as { results?: Record<string, unknown>[] };
+    const e = (body.results || []).find((x) => String(x.siren) === siren);
+    if (!e) {
+      await db`update bodacc_proc set enriched = true where siren = ${siren}`;
+    } else if (String(e.nature_juridique ?? '').startsWith('1')) {
+      await db`delete from bodacc_proc where siren = ${siren}`; // entreprise individuelle : jamais affichée
+    } else {
+      const naf = str(e.activite_principale);
+      await db`update bodacc_proc set enriched = true, naf = ${naf}, sector = ${sectorFromNaf(naf)}, staff = ${str(e.tranche_effectif_salarie)} where siren = ${siren}`;
+    }
+    n++;
+    await new Promise((r) => setTimeout(r, 160));
+  }
+  if (n) cache.clear();
+  return n;
+}
+
+export type ProcRow = { siren: string; pub_date: string; kind: ProcKind; nature: string | null; name: string; dept: string | null; dept_name: string | null; city: string | null; tribunal: string | null; sector: string; naf: string | null; staff: string | null; url: string | null };
+export type ProcOverview = { total: number; byKind: Record<string, number>; depts: { k: string; name: string | null; n: number }[]; recent: ProcRow[]; last: string | null };
+
+// Une fiche n'est affichée qu'après vérification au registre (personne morale confirmée).
+export function procOverview(): Promise<ProcOverview> {
+  if (!db) return Promise.resolve({ total: 0, byKind: {}, depts: [], recent: [], last: null });
+  const sql = db;
+  return cached('proc', async () => {
+    const kinds = await sql<{ kind: string; n: number }[]>`select kind, count(*)::int as n from bodacc_proc where enriched group by 1`;
+    const depts = await sql<{ k: string; name: string | null; n: number }[]>`select dept as k, max(dept_name) as name, count(*)::int as n from bodacc_proc where enriched and dept is not null group by 1 order by dept`;
+    const recent = await sql<ProcRow[]>`
+      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url
+      from bodacc_proc where enriched and kind in ('rj', 'sv') order by (staff in ('11','12','21','22','31','32','41','42','51','52','53')) desc, pub_date desc limit 60`;
+    const [l] = await sql<{ last: string | null }[]>`select max(pub_date)::text as last from bodacc_proc where enriched`;
+    const byKind: Record<string, number> = {};
+    for (const k of kinds) byKind[k.kind] = Number(k.n);
+    return { total: Object.values(byKind).reduce((a, b) => a + b, 0), byKind, depts: depts.map((d) => ({ ...d, n: Number(d.n) })), recent, last: l?.last ?? null };
+  });
+}
+
+export function procDept(code: string): Promise<{ code: string; name: string | null; rows: ProcRow[] } | null> {
+  if (!db || !/^[0-9A-Z]{2,3}$/.test(code)) return Promise.resolve(null);
+  const sql = db;
+  return cached(`procdept:${code}`, async () => {
+    const rows = await sql<ProcRow[]>`
+      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url
+      from bodacc_proc where enriched and dept = ${code} order by (kind = 'lj'), pub_date desc limit 300`;
+    return rows.length ? { code, name: rows[0].dept_name, rows } : null;
+  });
 }
