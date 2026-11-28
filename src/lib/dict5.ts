@@ -1,7 +1,7 @@
 import type { Locale } from './i18n';
 
 const fr = {
-  eu: { title: "Autres pays de l'Union européenne", text: "Ces données couvrent la France. Pour les autres pays, la recherche officielle interconnectée des registres d'insolvabilité est gratuite sur le portail e-Justice européen. Les Pays-Bas sont le prochain pays intégré ici.", search: 'Recherche européenne officielle (e-Justice)', registers: 'Registres nationaux, pays par pays' },
+  eu: { title: "Autres pays de l'Union européenne", text: "France, Lettonie et Estonie sont couvertes ici à partir des registres officiels en données ouvertes. Pour les autres pays, la recherche officielle interconnectée des registres d'insolvabilité est gratuite sur le portail e-Justice européen.", search: 'Recherche européenne officielle (e-Justice)', registers: 'Registres nationaux, pays par pays' },
   filters: { all: 'Tous', sector: 'Secteur', dept: 'Département', kind: 'Procédure', staff: 'Effectif', staff10: '10 salariés et plus', staff50: '50 salariés et plus', accounts: 'Comptes publiés uniquement', submit: 'Filtrer', reset: 'Réinitialiser' },
   results: (n: number) => `${n.toLocaleString('fr')} société${n > 1 ? 's' : ''}`,
   accounts: 'Comptes publiés',
@@ -15,7 +15,8 @@ const fr = {
   description: 'Sociétés françaises en redressement judiciaire, sauvegarde ou liquidation, d\'après les avis officiels du BODACC. Mise à jour quotidienne, par département.',
   intro: 'Ces sociétés font l\'objet d\'une procédure collective publiée au BODACC au cours des six derniers mois. Une offre de reprise se dépose auprès de l\'administrateur ou du mandataire judiciaire désigné par le tribunal.',
   warn: 'Une procédure ouverte ne signifie pas que l\'entreprise est à vendre. Seyder Deal n\'est mandaté par aucune de ces sociétés et ne garantit pas l\'état de la procédure : l\'avis officiel fait foi.',
-  kinds: { rj: 'Redressement judiciaire', sv: 'Sauvegarde', lj: 'Liquidation judiciaire' },
+  kinds: { rj: 'Redressement judiciaire', sv: 'Sauvegarde', lj: 'Liquidation judiciaire', bk: 'Faillite', rs: 'Restructuration sous protection' },
+  countryLabel: 'Pays',
   kpi: 'sociétés en procédure',
   updated: 'dernier avis',
   operating: 'En activité sous procédure : redressements et sauvegardes récents',
@@ -29,7 +30,7 @@ const fr = {
   deptTitle: (d: string) => `Entreprises en redressement ou liquidation : ${d}`,
   deptDescription: (d: string, n: number) => `${n} sociétés en redressement judiciaire, sauvegarde ou liquidation dans le département ${d}, d'après les avis officiels du BODACC.`,
   all: 'Tous les départements',
-  source: 'Sources : BODACC (DILA) et API Recherche d\'entreprises (données Sirene, Insee), Licence Ouverte 2.0. Seules les personnes morales sont affichées. Pour une demande de retrait : contact@seyder-partners.com.',
+  source: 'Sources : BODACC (DILA) et API Recherche d\'entreprises (données Sirene, Insee), Licence Ouverte 2.0 ; registre d\'insolvabilité de Lettonie (Uzņēmumu reģistrs, CC0) ; registre du commerce d\'Estonie (RIK, CC BY 4.0). Seules les personnes morales sont affichées. Pour une demande de retrait : contact@seyder-partners.com.',
   empty: 'Les données sont en cours d\'import. Revenez dans quelques minutes.',
   cta: 'Vous étudiez une reprise de plus de 5 M€ ? Parlons-en',
   staffLabels: { none: 'non renseigné', s0: '0', s1: '1 à 2', s3: '3 à 5', s6: '6 à 9', s10: '10 à 19', s20: '20 à 49', s50: '50 à 99', s100: '100 à 249', s250: '250 et plus' },
@@ -37,7 +38,7 @@ const fr = {
 type D5 = typeof fr;
 
 const en: D5 = {
-  eu: { title: 'Other European Union countries', text: 'This data covers France. For other countries, the official interconnected search of national insolvency registers is free on the European e-Justice Portal. The Netherlands is the next country to be added here.', search: 'Official European search (e-Justice)', registers: 'National registers, country by country' },
+  eu: { title: 'Other European Union countries', text: 'France, Latvia and Estonia are covered here from official open-data registers. For other countries, the official interconnected search of national insolvency registers is free on the European e-Justice Portal.', search: 'Official European search (e-Justice)', registers: 'National registers, country by country' },
   filters: { all: 'All', sector: 'Sector', dept: 'Department', kind: 'Proceedings', staff: 'Staff', staff10: '10 employees or more', staff50: '50 employees or more', accounts: 'Published accounts only', submit: 'Filter', reset: 'Reset' },
   results: (n) => `${n.toLocaleString('en')} compan${n > 1 ? 'ies' : 'y'}`,
   accounts: 'Published accounts',
@@ -51,7 +52,8 @@ const en: D5 = {
   description: 'French companies in receivership, safeguard or liquidation, from official BODACC notices. Updated daily, by department.',
   intro: 'These companies entered insolvency proceedings published in BODACC, the French official gazette, within the last six months. Takeover offers are filed with the court-appointed administrator or liquidator.',
   warn: 'Open proceedings do not mean the business is for sale. Seyder Deal is not mandated by any of these companies and does not guarantee the status of the proceedings: the official notice prevails.',
-  kinds: { rj: 'Receivership (redressement judiciaire)', sv: 'Safeguard (sauvegarde)', lj: 'Liquidation' },
+  kinds: { rj: 'Receivership (redressement judiciaire)', sv: 'Safeguard (sauvegarde)', lj: 'Liquidation', bk: 'Bankruptcy', rs: 'Court-protected restructuring' },
+  countryLabel: 'Country',
   kpi: 'companies in proceedings',
   updated: 'latest notice',
   operating: 'Still trading under court protection: recent receiverships and safeguards',
@@ -65,14 +67,14 @@ const en: D5 = {
   deptTitle: (d) => `Companies in receivership or liquidation: ${d}`,
   deptDescription: (d, n) => `${n} companies in receivership, safeguard or liquidation in ${d}, from official BODACC notices.`,
   all: 'All departments',
-  source: 'Sources: BODACC (DILA) and the French government company search API (Sirene data, Insee), Licence Ouverte 2.0. Only legal entities are shown. Removal requests: contact@seyder-partners.com.',
+  source: 'Sources: BODACC (DILA) and the French government company search API (Sirene data, Insee), Licence Ouverte 2.0; Latvian Insolvency Register (Uzņēmumu reģistrs, CC0); Estonian Business Register (RIK, CC BY 4.0). Only legal entities are shown. Removal requests: contact@seyder-partners.com.',
   empty: 'Data is being imported. Please come back in a few minutes.',
   cta: 'Looking at a takeover above €5M? Talk to us',
   staffLabels: { none: 'not stated', s0: '0', s1: '1 to 2', s3: '3 to 5', s6: '6 to 9', s10: '10 to 19', s20: '20 to 49', s50: '50 to 99', s100: '100 to 249', s250: '250 or more' },
 };
 
 const de: D5 = {
-  eu: { title: 'Weitere Länder der Europäischen Union', text: 'Diese Daten betreffen Frankreich. Für andere Länder ist die amtliche vernetzte Suche in den nationalen Insolvenzregistern im Europäischen Justizportal kostenlos. Die Niederlande werden hier als nächstes Land ergänzt.', search: 'Amtliche europäische Suche (e-Justice)', registers: 'Nationale Register, Land für Land' },
+  eu: { title: 'Weitere Länder der Europäischen Union', text: 'Frankreich, Lettland und Estland werden hier aus amtlichen offenen Registerdaten abgedeckt. Für andere Länder ist die amtliche vernetzte Suche in den nationalen Insolvenzregistern im Europäischen Justizportal kostenlos.', search: 'Amtliche europäische Suche (e-Justice)', registers: 'Nationale Register, Land für Land' },
   filters: { all: 'Alle', sector: 'Branche', dept: 'Département', kind: 'Verfahren', staff: 'Mitarbeiter', staff10: '10 Mitarbeiter und mehr', staff50: '50 Mitarbeiter und mehr', accounts: 'Nur mit veröffentlichten Abschlüssen', submit: 'Filtern', reset: 'Zurücksetzen' },
   results: (n) => `${n.toLocaleString('de')} Gesellschaft${n > 1 ? 'en' : ''}`,
   accounts: 'Veröffentlichte Abschlüsse',
@@ -86,7 +88,8 @@ const de: D5 = {
   description: 'Französische Gesellschaften in Sanierung, Schutzverfahren oder Liquidation laut amtlichen BODACC-Bekanntmachungen. Täglich aktualisiert, nach Département.',
   intro: 'Für diese Gesellschaften wurde in den letzten sechs Monaten ein Insolvenzverfahren im französischen Amtsblatt BODACC veröffentlicht. Übernahmeangebote werden beim gerichtlich bestellten Verwalter eingereicht.',
   warn: 'Ein eröffnetes Verfahren bedeutet nicht, dass das Unternehmen zum Verkauf steht. Seyder Deal ist von keiner dieser Gesellschaften beauftragt und übernimmt keine Gewähr für den Verfahrensstand: Maßgeblich ist die amtliche Bekanntmachung.',
-  kinds: { rj: 'Sanierungsverfahren (redressement judiciaire)', sv: 'Schutzverfahren (sauvegarde)', lj: 'Liquidation' },
+  kinds: { rj: 'Sanierungsverfahren (redressement judiciaire)', sv: 'Schutzverfahren (sauvegarde)', lj: 'Liquidation', bk: 'Insolvenz', rs: 'Restrukturierung unter Gläubigerschutz' },
+  countryLabel: 'Land',
   kpi: 'Gesellschaften im Verfahren',
   updated: 'letzte Bekanntmachung',
   operating: 'Weiter in Betrieb unter gerichtlichem Schutz: neue Sanierungs- und Schutzverfahren',
@@ -100,14 +103,14 @@ const de: D5 = {
   deptTitle: (d) => `Unternehmen in Sanierung oder Liquidation: ${d}`,
   deptDescription: (d, n) => `${n} Gesellschaften in Sanierung, Schutzverfahren oder Liquidation im Département ${d}, laut amtlichen BODACC-Bekanntmachungen.`,
   all: 'Alle Départements',
-  source: 'Quellen: BODACC (DILA) und die staatliche Unternehmenssuche (Sirene-Daten, Insee), Licence Ouverte 2.0. Angezeigt werden nur juristische Personen. Löschanfragen: contact@seyder-partners.com.',
+  source: 'Quellen: BODACC (DILA) und die staatliche Unternehmenssuche (Sirene-Daten, Insee), Licence Ouverte 2.0; lettisches Insolvenzregister (Uzņēmumu reģistrs, CC0); estnisches Handelsregister (RIK, CC BY 4.0). Angezeigt werden nur juristische Personen. Löschanfragen: contact@seyder-partners.com.',
   empty: 'Die Daten werden gerade importiert. Bitte in einigen Minuten erneut versuchen.',
   cta: 'Sie prüfen eine Übernahme über 5 Mio. €? Sprechen Sie uns an',
   staffLabels: { none: 'keine Angabe', s0: '0', s1: '1 bis 2', s3: '3 bis 5', s6: '6 bis 9', s10: '10 bis 19', s20: '20 bis 49', s50: '50 bis 99', s100: '100 bis 249', s250: '250 und mehr' },
 };
 
 const es: D5 = {
-  eu: { title: 'Otros países de la Unión Europea', text: 'Estos datos cubren Francia. Para los demás países, la búsqueda oficial interconectada de los registros de insolvencia es gratuita en el Portal Europeo de e-Justicia. Los Países Bajos son el próximo país que se integrará aquí.', search: 'Búsqueda europea oficial (e-Justicia)', registers: 'Registros nacionales, país por país' },
+  eu: { title: 'Otros países de la Unión Europea', text: 'Francia, Letonia y Estonia están cubiertas aquí a partir de registros oficiales en datos abiertos. Para los demás países, la búsqueda oficial interconectada de los registros de insolvencia es gratuita en el Portal Europeo de e-Justicia.', search: 'Búsqueda europea oficial (e-Justicia)', registers: 'Registros nacionales, país por país' },
   filters: { all: 'Todos', sector: 'Sector', dept: 'Departamento', kind: 'Procedimiento', staff: 'Plantilla', staff10: '10 empleados o más', staff50: '50 empleados o más', accounts: 'Solo con cuentas publicadas', submit: 'Filtrar', reset: 'Restablecer' },
   results: (n) => `${n.toLocaleString('es')} sociedad${n > 1 ? 'es' : ''}`,
   accounts: 'Cuentas publicadas',
@@ -121,7 +124,8 @@ const es: D5 = {
   description: 'Sociedades francesas en reorganización judicial, salvaguarda o liquidación según los anuncios oficiales del BODACC. Actualización diaria, por departamento.',
   intro: 'Estas sociedades son objeto de un procedimiento concursal publicado en el BODACC, el boletín oficial francés, en los últimos seis meses. Las ofertas de adquisición se presentan ante el administrador designado por el tribunal.',
   warn: 'Un procedimiento abierto no significa que la empresa esté en venta. Seyder Deal no tiene mandato de ninguna de estas sociedades y no garantiza el estado del procedimiento: prevalece el anuncio oficial.',
-  kinds: { rj: 'Reorganización judicial (redressement judiciaire)', sv: 'Salvaguarda (sauvegarde)', lj: 'Liquidación' },
+  kinds: { rj: 'Reorganización judicial (redressement judiciaire)', sv: 'Salvaguarda (sauvegarde)', lj: 'Liquidación', bk: 'Quiebra', rs: 'Reestructuración bajo protección' },
+  countryLabel: 'País',
   kpi: 'sociedades en procedimiento',
   updated: 'último anuncio',
   operating: 'En actividad bajo protección judicial: reorganizaciones y salvaguardas recientes',
@@ -135,14 +139,14 @@ const es: D5 = {
   deptTitle: (d) => `Empresas en reorganización o liquidación: ${d}`,
   deptDescription: (d, n) => `${n} sociedades en reorganización judicial, salvaguarda o liquidación en ${d}, según los anuncios oficiales del BODACC.`,
   all: 'Todos los departamentos',
-  source: 'Fuentes: BODACC (DILA) y la API pública de búsqueda de empresas (datos Sirene, Insee), Licence Ouverte 2.0. Solo se muestran personas jurídicas. Solicitudes de retirada: contact@seyder-partners.com.',
+  source: 'Fuentes: BODACC (DILA) y la API pública de búsqueda de empresas (datos Sirene, Insee), Licence Ouverte 2.0; Registro de Insolvencia de Letonia (Uzņēmumu reģistrs, CC0); Registro Mercantil de Estonia (RIK, CC BY 4.0). Solo se muestran personas jurídicas. Solicitudes de retirada: contact@seyder-partners.com.',
   empty: 'Los datos se están importando. Vuelva en unos minutos.',
   cta: '¿Estudia una adquisición de más de 5 M€? Hablemos',
   staffLabels: { none: 'no indicado', s0: '0', s1: '1 a 2', s3: '3 a 5', s6: '6 a 9', s10: '10 a 19', s20: '20 a 49', s50: '50 a 99', s100: '100 a 249', s250: '250 o más' },
 };
 
 const it: D5 = {
-  eu: { title: "Altri paesi dell'Unione europea", text: "Questi dati riguardano la Francia. Per gli altri paesi, la ricerca ufficiale interconnessa dei registri fallimentari è gratuita sul portale europeo e-Justice. I Paesi Bassi sono il prossimo paese integrato qui.", search: 'Ricerca europea ufficiale (e-Justice)', registers: 'Registri nazionali, paese per paese' },
+  eu: { title: "Altri paesi dell'Unione europea", text: "Francia, Lettonia ed Estonia sono coperte qui a partire dai registri ufficiali in dati aperti. Per gli altri paesi, la ricerca ufficiale interconnessa dei registri fallimentari è gratuita sul portale europeo e-Justice.", search: 'Ricerca europea ufficiale (e-Justice)', registers: 'Registri nazionali, paese per paese' },
   filters: { all: 'Tutti', sector: 'Settore', dept: 'Dipartimento', kind: 'Procedura', staff: 'Organico', staff10: '10 dipendenti e oltre', staff50: '50 dipendenti e oltre', accounts: 'Solo con bilanci pubblicati', submit: 'Filtra', reset: 'Azzera' },
   results: (n) => `${n.toLocaleString('it')} società`,
   accounts: 'Bilanci pubblicati',
@@ -156,7 +160,8 @@ const it: D5 = {
   description: 'Società francesi in risanamento giudiziario, salvaguardia o liquidazione secondo gli avvisi ufficiali del BODACC. Aggiornamento quotidiano, per dipartimento.',
   intro: 'Queste società sono oggetto di una procedura concorsuale pubblicata nel BODACC, il bollettino ufficiale francese, negli ultimi sei mesi. Le offerte di acquisizione si presentano all\'amministratore nominato dal tribunale.',
   warn: 'Una procedura aperta non significa che l\'azienda sia in vendita. Seyder Deal non ha mandato da nessuna di queste società e non garantisce lo stato della procedura: fa fede l\'avviso ufficiale.',
-  kinds: { rj: 'Risanamento giudiziario (redressement judiciaire)', sv: 'Salvaguardia (sauvegarde)', lj: 'Liquidazione' },
+  kinds: { rj: 'Risanamento giudiziario (redressement judiciaire)', sv: 'Salvaguardia (sauvegarde)', lj: 'Liquidazione', bk: 'Fallimento', rs: 'Ristrutturazione sotto tutela' },
+  countryLabel: 'Paese',
   kpi: 'società in procedura',
   updated: 'ultimo avviso',
   operating: 'In attività sotto tutela giudiziaria: risanamenti e salvaguardie recenti',
@@ -170,7 +175,7 @@ const it: D5 = {
   deptTitle: (d) => `Aziende in risanamento o liquidazione: ${d}`,
   deptDescription: (d, n) => `${n} società in risanamento giudiziario, salvaguardia o liquidazione in ${d}, secondo gli avvisi ufficiali del BODACC.`,
   all: 'Tutti i dipartimenti',
-  source: 'Fonti: BODACC (DILA) e API pubblica di ricerca imprese (dati Sirene, Insee), Licence Ouverte 2.0. Sono mostrate solo le persone giuridiche. Richieste di rimozione: contact@seyder-partners.com.',
+  source: 'Fonti: BODACC (DILA) e API pubblica di ricerca imprese (dati Sirene, Insee), Licence Ouverte 2.0; registro fallimentare della Lettonia (Uzņēmumu reģistrs, CC0); registro delle imprese dell\'Estonia (RIK, CC BY 4.0). Sono mostrate solo le persone giuridiche. Richieste di rimozione: contact@seyder-partners.com.',
   empty: 'I dati sono in fase di importazione. Riprova tra qualche minuto.',
   cta: 'State valutando un\'acquisizione oltre 5 M€? Parliamone',
   staffLabels: { none: 'non indicato', s0: '0', s1: '1-2', s3: '3-5', s6: '6-9', s10: '10-19', s20: '20-49', s50: '50-99', s100: '100-249', s250: '250 e oltre' },
@@ -189,7 +194,7 @@ export function staffLabel(code: string | null, locale: Locale): string {
 import { SITE_URL, isLocale, href as _href } from './i18n';
 
 /** Corps du mail d'alerte : texte brut, une société par bloc, lien vers l'avis officiel. */
-export function alertDigest(localeRaw: string, rows: { name: string; kind: 'rj' | 'sv' | 'lj'; city: string | null; dept: string | null; pub_date: string; url: string | null }[], token: string): { subject: string; text: string } {
+export function alertDigest(localeRaw: string, rows: { name: string; kind: 'rj' | 'sv' | 'lj' | 'bk' | 'rs'; city: string | null; dept: string | null; pub_date: string | null; url: string | null }[], token: string): { subject: string; text: string } {
   const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
   const d = all[locale];
   const lines = rows.map((r) => `${r.name}\n${d.kinds[r.kind]} · ${r.city || ''}${r.dept ? ` (${r.dept})` : ''} · ${r.pub_date}\n${r.url || ''}`);

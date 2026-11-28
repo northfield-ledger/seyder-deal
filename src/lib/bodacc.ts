@@ -237,6 +237,7 @@ async function tick(): Promise<void> {
     await enrichProc(100);
     key = 'alerts';
     await runAlerts();
+    await syncEurope();
     await kvSet('bodacc_last_error', '');
   } catch (e) {
     retryAfter = Date.now() + 15 * 60 * 1000;
@@ -349,6 +350,7 @@ export async function bodaccStatus() {
     lastError: await kvGet('bodacc_last_error'),
     proc: (await db<{ total: number; enriched: number; last: string | null }[]>`select count(*)::int as total, count(*) filter (where enriched)::int as enriched, max(pub_date)::text as last from bodacc_proc`)[0],
     procCursor: await kvGet('proc_cursor'),
+    europe: await kvGet('eu_last_result'),
     sample,
   };
 }
@@ -362,7 +364,7 @@ const SIRENE_API = 'https://recherche-entreprises.api.gouv.fr/search';
 const CLOSE_RE = /cl[ôo]ture|arr[êe]tant|plan de (cession|redressement|sauvegarde|continuation)|extinction|r[ée]solution du plan|fin de la proc/i;
 const OPEN_RE = /ouverture|conversion|prononçant|prononcant/i;
 
-export type ProcKind = 'rj' | 'sv' | 'lj';
+export type ProcKind = 'rj' | 'sv' | 'lj' | 'bk' | 'rs';
 export function procKind(nature: string): ProcKind | 'close' | null {
   if (CLOSE_RE.test(nature)) return 'close';
   if (!OPEN_RE.test(nature)) return null;
@@ -439,7 +441,7 @@ export async function importProc(from: string, to: string): Promise<number> {
   }
   // Une clôture ou un plan arrêté postérieur retire l'entreprise ; les avis trop anciens sortent aussi.
   await db`delete from bodacc_proc p using bodacc_proc_closed c where p.siren = c.siren and p.pub_date <= c.closed_date`;
-  await db`delete from bodacc_proc where pub_date < current_date - ${PROC_DAYS}::int`;
+  await db`delete from bodacc_proc where country = 'FR' and pub_date < current_date - ${PROC_DAYS}::int`;
   cache.clear();
   return rows.length;
 }
@@ -483,7 +485,7 @@ export function parseFin(v: unknown): Fin[] {
 /** Complète secteur, effectif et comptes publiés par l'API Recherche d'entreprises (État, données Sirene et Inpi) et écarte les entreprises individuelles. */
 export async function enrichProc(max: number): Promise<number> {
   if (!db) return 0;
-  const todo = await db<{ siren: string }[]>`select siren from bodacc_proc where v < 2 order by pub_date desc limit ${max}`;
+  const todo = await db<{ siren: string }[]>`select siren from bodacc_proc where v < 2 and country = 'FR' order by pub_date desc limit ${max}`;
   let n = 0;
   for (const { siren } of todo) {
     const res = await fetch(`${SIRENE_API}?${new URLSearchParams({ q: siren, per_page: '1' })}`, {
@@ -511,23 +513,26 @@ export async function enrichProc(max: number): Promise<number> {
   return n;
 }
 
-export type ProcRow = { siren: string; pub_date: string; kind: ProcKind; nature: string | null; name: string; dept: string | null; dept_name: string | null; city: string | null; tribunal: string | null; sector: string; naf: string | null; staff: string | null; url: string | null; fin: Fin[] | null };
-export type ProcOverview = { total: number; byKind: Record<string, number>; depts: { k: string; name: string | null; n: number }[]; recent: ProcRow[]; last: string | null };
+export type ProcRow = { siren: string; pub_date: string | null; kind: ProcKind; nature: string | null; name: string; dept: string | null; dept_name: string | null; city: string | null; tribunal: string | null; sector: string; naf: string | null; staff: string | null; url: string | null; fin: Fin[] | null; country: string };
+export type ProcOverview = { total: number; byKind: Record<string, number>; byCountry: Record<string, number>; depts: { k: string; name: string | null; n: number }[]; recent: ProcRow[]; last: string | null };
 
 // Une fiche n'est affichée qu'après vérification au registre (personne morale confirmée).
 export function procOverview(): Promise<ProcOverview> {
-  if (!db) return Promise.resolve({ total: 0, byKind: {}, depts: [], recent: [], last: null });
+  if (!db) return Promise.resolve({ total: 0, byKind: {}, byCountry: {}, depts: [], recent: [], last: null });
   const sql = db;
   return cached('proc', async () => {
     const kinds = await sql<{ kind: string; n: number }[]>`select kind, count(*)::int as n from bodacc_proc where enriched group by 1`;
-    const depts = await sql<{ k: string; name: string | null; n: number }[]>`select dept as k, max(dept_name) as name, count(*)::int as n from bodacc_proc where enriched and dept is not null group by 1 order by dept`;
+    const depts = await sql<{ k: string; name: string | null; n: number }[]>`select dept as k, max(dept_name) as name, count(*)::int as n from bodacc_proc where enriched and country = 'FR' and dept is not null group by 1 order by dept`;
     const recent = await sql<ProcRow[]>`
-      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin
-      from bodacc_proc where enriched and kind in ('rj', 'sv') order by (staff in ('11','12','21','22','31','32','41','42','51','52','53')) desc, pub_date desc limit 60`;
+      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin, country
+      from bodacc_proc where enriched and kind in ('rj', 'sv') order by (staff in ('11','12','21','22','31','32','41','42','51','52','53')) desc, pub_date desc nulls last limit 60`;
     const [l] = await sql<{ last: string | null }[]>`select max(pub_date)::text as last from bodacc_proc where enriched`;
     const byKind: Record<string, number> = {};
     for (const k of kinds) byKind[k.kind] = Number(k.n);
-    return { total: Object.values(byKind).reduce((a, b) => a + b, 0), byKind, depts: depts.map((d) => ({ ...d, n: Number(d.n) })), recent, last: l?.last ?? null };
+    const countries = await sql<{ country: string; n: number }[]>`select country, count(*)::int as n from bodacc_proc where enriched group by 1`;
+    const byCountry: Record<string, number> = {};
+    for (const c of countries) byCountry[c.country] = Number(c.n);
+    return { total: Object.values(byKind).reduce((a, b) => a + b, 0), byKind, byCountry, depts: depts.map((d) => ({ ...d, n: Number(d.n) })), recent, last: l?.last ?? null };
   });
 }
 
@@ -536,8 +541,8 @@ export function procDept(code: string): Promise<{ code: string; name: string | n
   const sql = db;
   return cached(`procdept:${code}`, async () => {
     const rows = await sql<ProcRow[]>`
-      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin
-      from bodacc_proc where enriched and dept = ${code} order by (kind = 'lj'), pub_date desc limit 300`;
+      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin, country
+      from bodacc_proc where enriched and country = 'FR' and dept = ${code} order by (kind = 'lj'), pub_date desc limit 300`;
     return rows.length ? { code, name: rows[0].dept_name, rows } : null;
   });
 }
@@ -546,24 +551,25 @@ export function procDept(code: string): Promise<{ code: string; name: string | n
 
 export const STAFF_10 = ['11', '12', '21', '22', '31', '32', '41', '42', '51', '52', '53'];
 export const STAFF_50 = ['21', '22', '31', '32', '41', '42', '51', '52', '53'];
-export type ProcFilters = { sector?: string; dept?: string; kind?: string; staff?: string; withAccounts?: boolean; page?: number };
+export type ProcFilters = { country?: string; sector?: string; dept?: string; kind?: string; staff?: string; withAccounts?: boolean; page?: number };
 export const PROC_PAGE = 50;
 
 export async function procSearch(f: ProcFilters): Promise<{ rows: ProcRow[]; total: number }> {
   if (!db) return { rows: [], total: 0 };
   const conds = [db`enriched`];
+  if (f.country && /^[A-Z]{2}$/.test(f.country)) conds.push(db`country = ${f.country}`);
   if (f.sector) conds.push(db`sector = ${f.sector}`);
   if (f.dept && /^[0-9A-Z]{2,3}$/.test(f.dept)) conds.push(db`dept = ${f.dept}`);
-  if (f.kind === 'rj' || f.kind === 'sv' || f.kind === 'lj') conds.push(db`kind = ${f.kind}`);
+  if (f.kind === 'rj' || f.kind === 'sv' || f.kind === 'lj' || f.kind === 'bk' || f.kind === 'rs') conds.push(db`kind = ${f.kind}`);
   if (f.staff === '10') conds.push(db`staff in ${db(STAFF_10)}`);
   if (f.staff === '50') conds.push(db`staff in ${db(STAFF_50)}`);
   if (f.withAccounts) conds.push(db`fin is not null`);
   const where = conds.reduce((a, c) => db!`${a} and ${c}`);
   const offset = Math.max(0, (f.page ?? 1) - 1) * PROC_PAGE;
   const rows = await db<ProcRow[]>`
-    select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin
+    select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin, country
     from bodacc_proc where ${where}
-    order by (kind = 'lj'), (staff in ${db(STAFF_10)}) desc, pub_date desc, siren limit ${PROC_PAGE} offset ${offset}`;
+    order by (kind in ('lj', 'bk')), (staff in ${db(STAFF_10)}) desc, pub_date desc nulls last, siren limit ${PROC_PAGE} offset ${offset}`;
   const [{ n }] = await db<{ n: number }[]>`select count(*)::int as n from bodacc_proc where ${where}`;
   return { rows, total: Number(n) };
 }
@@ -604,9 +610,9 @@ export async function runAlerts(): Promise<number> {
   let sent = 0;
   for (const s of subs) {
     const rows = await db<ProcRow[]>`
-      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin
+      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin, country
       from bodacc_proc
-      where enriched and created_at > ${s.last_sent} and pub_date >= current_date - 14
+      where enriched and country = 'FR' and created_at > ${s.last_sent} and pub_date >= current_date - 14
         and (${s.sector}::text is null or sector = ${s.sector}) and (${s.dept}::text is null or dept = ${s.dept})
       order by (kind = 'lj'), pub_date desc limit 40`;
     if (!rows.length) continue;
@@ -616,4 +622,176 @@ export async function runAlerts(): Promise<number> {
     sent++;
   }
   return sent;
+}
+
+// --- Autres pays de l'UE : registres officiels en données ouvertes ---
+// Lettonie : registre d'insolvabilité (Uzņēmumu reģistrs), CC0, CSV quotidien.
+// Estonie : registre du commerce (RIK), CC BY 4.0, fichier quotidien des sociétés avec leur statut.
+
+const LV_CSV = 'https://data.gov.lv/dati/dataset/bb54838d-9365-4f76-8513-804f4efa8ab6/resource/8065ad80-1a4d-4afb-b1d1-d93b9a62b1cc/download/insolvency_legal_person_proceeding.csv';
+const LV_PAGE = 'https://maksatnespeja.ur.gov.lv/insolvency/journal/lv';
+const EE_ZIP = 'https://avaandmed.ariregister.rik.ee/sites/default/files/avaandmed/ettevotja_rekvisiidid__lihtandmed.csv.zip';
+const LV_MAX_AGE_DAYS = 730;
+
+type EuRow = { siren: string; notice_id: string; pub_date: string | null; kind: ProcKind; nature: string; name: string; city: string | null; tribunal: string | null; url: string | null; country: string; enriched: boolean; v: number };
+
+/** Découpe une ligne CSV (séparateur donné, guillemets doublés). */
+export function splitCsvLine(line: string, sep: string): string[] {
+  const out: string[] = [];
+  let cell = '';
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cell += '"'; i++; } else q = false;
+      } else cell += ch;
+    } else if (ch === '"' && cell === '') q = true;
+    else if (ch === sep) { out.push(cell); cell = ''; }
+    else cell += ch;
+  }
+  out.push(cell);
+  return out;
+}
+
+export function parseLatvia(text: string, today: string): EuRow[] {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const head = splitCsvLine(lines[0] || '', ';').map((h) => h.trim().toLowerCase());
+  const col = (n: string) => head.indexOf(n);
+  const [iId, iName, iReg, iAddr, iStart, iEnd, iForm, iCourt] = ['proceeding_id', 'debtor_name', 'debtor_registration_number', 'debtor_address', 'proceeding_started_on', 'proceeding_ended_on', 'proceeding_form', 'court_name'].map(col);
+  if (iName < 0 || iReg < 0 || iStart < 0 || iEnd < 0) throw new Error(`Lettonie : colonnes inattendues (${head.slice(0, 8).join(',')})`);
+  const min = addDays(today, -LV_MAX_AGE_DAYS);
+  const out = new Map<string, EuRow>();
+  for (const line of lines.slice(1)) {
+    if (!line.trim()) continue;
+    const c = splitCsvLine(line, ';');
+    const reg = (c[iReg] || '').trim();
+    const start = (c[iStart] || '').trim().slice(0, 10);
+    const name = (c[iName] || '').trim();
+    // Procédures en cours uniquement : pas de date de fin, ouvertes depuis moins de deux ans.
+    if (!/^\d{6,12}$/.test(reg) || !name || (c[iEnd] || '').trim() || !/^\d{4}-\d{2}-\d{2}$/.test(start) || start < min) continue;
+    const form = (c[iForm] || '').trim().toUpperCase();
+    out.set(reg, {
+      siren: `LV:${reg}`,
+      notice_id: (c[iId] || '').trim() || reg,
+      pub_date: start,
+      kind: form === 'LEGAL_PROTECTION' ? 'rs' : 'bk',
+      nature: form,
+      name: name.slice(0, 160),
+      city: (c[iAddr] || '').trim().slice(0, 120) || null,
+      tribunal: iCourt >= 0 ? (c[iCourt] || '').trim().slice(0, 120) || null : null,
+      url: LV_PAGE,
+      country: 'LV',
+      enriched: true,
+      v: 2,
+    });
+  }
+  return [...out.values()];
+}
+
+/** Extrait le premier fichier d'une archive ZIP (méthodes stored et deflate). */
+export async function unzipFirst(buf: Buffer): Promise<Buffer> {
+  const { inflateRawSync } = await import('node:zlib');
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('ZIP illisible');
+  const cd = buf.readUInt32LE(eocd + 16);
+  if (buf.readUInt32LE(cd) !== 0x02014b50) throw new Error('ZIP : répertoire central absent');
+  const method = buf.readUInt16LE(cd + 10);
+  const size = buf.readUInt32LE(cd + 20);
+  const local = buf.readUInt32LE(cd + 42);
+  if (buf.readUInt32LE(local) !== 0x04034b50) throw new Error('ZIP : en-tête local absent');
+  const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
+  const data = buf.subarray(start, start + size);
+  if (method === 0) return data;
+  if (method === 8) return inflateRawSync(data);
+  throw new Error(`ZIP : méthode ${method} non gérée`);
+}
+
+export function parseEstonia(csv: Buffer): EuRow[] {
+  const nl = csv.indexOf(10);
+  const headLine = csv.subarray(0, nl < 0 ? csv.length : nl).toString('utf8').replace(/^\uFEFF/, '').replace(/\r$/, '');
+  const sep = headLine.split(';').length >= headLine.split(',').length ? ';' : ',';
+  const head = splitCsvLine(headLine, sep).map((h) => h.trim().toLowerCase());
+  const find = (...names: string[]) => head.findIndex((h) => names.some((n) => h === n)) ;
+  const iName = find('nimi');
+  const iCode = find('ariregistri_kood');
+  const iStatus = find('ettevotja_staatus');
+  const iStatusTxt = find('ettevotja_staatus_tekstina');
+  const iAddr = head.findIndex((h) => h === 'asukoht_ettevotja_aadressis' || h === 'asukoha_ehak_tekstina');
+  const iLink = find('teabesysteemi_link');
+  if (iName < 0 || iCode < 0 || (iStatus < 0 && iStatusTxt < 0)) throw new Error(`Estonie : colonnes inattendues (${head.slice(0, 8).join(',')})`);
+  const out: EuRow[] = [];
+  let pos = nl + 1;
+  while (pos > 0 && pos < csv.length) {
+    let end = csv.indexOf(10, pos);
+    if (end < 0) end = csv.length;
+    const line = csv.subarray(pos, end).toString('utf8').replace(/\r$/, '');
+    pos = end + 1;
+    // Tri rapide avant découpage : seules les lignes mentionnant la faillite nous intéressent.
+    if (!/pankrot/i.test(line) && !new RegExp(`\\${sep}N\\${sep}`).test(line)) continue;
+    const c = splitCsvLine(line, sep);
+    const code = (c[iCode] || '').trim();
+    const name = (c[iName] || '').trim();
+    const st = iStatus >= 0 ? (c[iStatus] || '').trim().toUpperCase() : '';
+    const txt = iStatusTxt >= 0 ? (c[iStatusTxt] || '').trim() : '';
+    if (!/^\d{8}$/.test(code) || !name || !(st === 'N' || /pankrot/i.test(txt))) continue;
+    const link = iLink >= 0 ? (c[iLink] || '').trim() : '';
+    out.push({
+      siren: `EE:${code}`,
+      notice_id: code,
+      pub_date: null, // le fichier ne donne pas la date du jugement
+      kind: 'bk',
+      nature: txt || 'Pankrotis',
+      name: name.slice(0, 160),
+      city: iAddr >= 0 ? (c[iAddr] || '').trim().slice(0, 120) || null : null,
+      tribunal: null,
+      url: /^https:\/\//.test(link) ? link : `https://ariregister.rik.ee/est/company/${code}`,
+      country: 'EE',
+      enriched: true,
+      v: 2,
+    });
+  }
+  return out;
+}
+
+async function replaceCountry(country: string, rows: EuRow[]): Promise<void> {
+  if (!db) return;
+  await db.begin(async (tx) => {
+    await tx`delete from bodacc_proc where country = ${country}`;
+    for (let i = 0; i < rows.length; i += 500) await tx`insert into bodacc_proc ${tx(rows.slice(i, i + 500))} on conflict (siren) do nothing`;
+  });
+  cache.clear();
+}
+
+const UA = { 'User-Agent': 'SeyderDeal/1.0 (+https://seyder-deal.com)' };
+
+/** Une fois par jour : recharge les pays en données ouvertes. Une erreur sur un pays n'arrête pas les autres. */
+export async function syncEurope(): Promise<void> {
+  if (!db) return;
+  const today = iso(new Date());
+  if ((await kvGet('eu_last_run')) === today) return;
+  await kvSet('eu_last_run', today);
+  const result: Record<string, string> = {};
+  try {
+    const res = await fetch(LV_CSV, { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(120_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = parseLatvia(await res.text(), today);
+    if (rows.length) await replaceCountry('LV', rows);
+    result.LV = String(rows.length);
+  } catch (e) {
+    result.LV = `erreur : ${(e as Error).message}`.slice(0, 160);
+  }
+  try {
+    const res = await fetch(EE_ZIP, { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(300_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = parseEstonia(await unzipFirst(Buffer.from(await res.arrayBuffer())));
+    if (rows.length) await replaceCountry('EE', rows);
+    result.EE = String(rows.length);
+  } catch (e) {
+    result.EE = `erreur : ${(e as Error).message}`.slice(0, 160);
+  }
+  await kvSet('eu_last_result', `${today} ${JSON.stringify(result)}`);
 }

@@ -113,3 +113,8 @@ create table if not exists proc_alerts (
   created_at timestamptz not null default now()
 );
 create unique index if not exists proc_alerts_uniq on proc_alerts (email, coalesce(sector, ''), coalesce(dept, ''));
+
+-- Autres pays de l'UE (registres ouverts) : même table, clé préfixée par le pays, date d'avis facultative.
+alter table bodacc_proc add column if not exists country text not null default 'FR';
+alter table bodacc_proc alter column pub_date drop not null;
+create index if not exists bodacc_proc_country_idx on bodacc_proc (country);

@@ -1,6 +1,6 @@
 import { Locale } from '@/lib/i18n';
 import { staffLabel, t5 } from '@/lib/dict5';
-import { sectorName } from '@/lib/taxonomy';
+import { countryName, sectorName } from '@/lib/taxonomy';
 import type { Fin, ProcRow } from '@/lib/bodacc';
 import { fmtDate } from '@/components/prices';
 
@@ -33,10 +33,10 @@ export function ProcTable({ rows, locale, withDept = false }: { rows: ProcRow[];
         <tbody>
           {rows.map((r) => (
             <tr key={r.siren}>
-              <td><strong lang="fr">{r.name}</strong><br /><span className="muted small">{sectorName(r.sector, locale)} · <span lang="fr">{r.city}{withDept && r.dept ? ` (${r.dept})` : ''}</span></span></td>
+              <td><strong lang="fr">{r.name}</strong><br /><span className="muted small">{r.country === 'FR' ? `${sectorName(r.sector, locale)} · ` : ''}<span>{r.city}{r.country === 'FR' ? (withDept && r.dept ? ` (${r.dept})` : '') : `${r.city ? ', ' : ''}${countryName(r.country, locale)}`}</span></span></td>
               <td>{d.kinds[r.kind]}{r.tribunal ? <><br /><span className="muted small" lang="fr">{r.tribunal}</span></> : null}</td>
-              <td><Accounts fin={r.fin} locale={locale} /></td>
-              <td className="num">{staffLabel(r.staff, locale)}</td>
+              <td>{r.country === 'FR' ? <Accounts fin={r.fin} locale={locale} /> : null}</td>
+              <td className="num">{r.country === 'FR' ? staffLabel(r.staff, locale) : ''}</td>
               <td className="nowrap">{fmtDate(r.pub_date, locale)}</td>
               <td className="nowrap">{r.url ? <a href={r.url} rel="noopener nofollow" target="_blank">{d.notice} ↗</a> : null}</td>
             </tr>

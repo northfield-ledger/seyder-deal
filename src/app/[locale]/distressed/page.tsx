@@ -3,23 +3,24 @@ import Link from 'next/link';
 import { alternates, href, Locale } from '@/lib/i18n';
 import { t5 } from '@/lib/dict5';
 import { deptSlug, PROC_PAGE, procOverview, procSearch } from '@/lib/bodacc';
-import { isSector, SECTOR_KEYS, sectorName } from '@/lib/taxonomy';
+import { countryName, isSector, SECTOR_KEYS, sectorName } from '@/lib/taxonomy';
 import { subscribeAlert } from '@/lib/actions';
 import { fmtDate } from '@/components/prices';
 import { ProcTable } from '@/components/proc';
 
 export const dynamic = 'force-dynamic';
-type SP = { s?: string; d?: string; k?: string; e?: string; a?: string; p?: string; alert?: string };
+type SP = { c?: string; s?: string; d?: string; k?: string; e?: string; a?: string; p?: string; alert?: string };
 type P = { params: Promise<{ locale: Locale }>; searchParams: Promise<SP> };
 
 function clean(sp: SP) {
+  const country = sp.c && /^[A-Za-z]{2}$/.test(sp.c) ? sp.c.toUpperCase() : '';
   const sector = sp.s && isSector(sp.s) ? sp.s : '';
   const dept = sp.d && /^[0-9A-Za-z]{2,3}$/.test(sp.d) ? sp.d.toUpperCase() : '';
-  const kind = sp.k === 'rj' || sp.k === 'sv' || sp.k === 'lj' ? sp.k : '';
+  const kind = sp.k === 'rj' || sp.k === 'sv' || sp.k === 'lj' || sp.k === 'bk' || sp.k === 'rs' ? sp.k : '';
   const staff = sp.e === '10' || sp.e === '50' ? sp.e : '';
   const withAccounts = sp.a === '1';
   const page = Math.min(200, Math.max(1, parseInt(sp.p || '1', 10) || 1));
-  return { sector, dept, kind, staff, withAccounts, page, filtered: !!(sector || dept || kind || staff || withAccounts) };
+  return { country, sector, dept, kind, staff, withAccounts, page, filtered: !!(country || sector || dept || kind || staff || withAccounts) };
 }
 
 export async function generateMetadata({ params, searchParams }: P): Promise<Metadata> {
@@ -45,6 +46,7 @@ export default async function Distressed({ params, searchParams }: P) {
   const base = href(locale, 'distressed');
   const qs = (page: number) => {
     const q = new URLSearchParams();
+    if (f.country) q.set('c', f.country);
     if (f.sector) q.set('s', f.sector);
     if (f.dept) q.set('d', f.dept);
     if (f.kind) q.set('k', f.kind);
@@ -66,10 +68,18 @@ export default async function Distressed({ params, searchParams }: P) {
         <>
           <p className="kpis">
             <span><strong>{o.total.toLocaleString(locale)}</strong> {d.kpi}</span>
-            {(['rj', 'sv', 'lj'] as const).map((k) => o.byKind[k] ? <span key={k}>{d.kinds[k]} : <strong>{o.byKind[k].toLocaleString(locale)}</strong></span> : null)}
+            {Object.keys(o.byCountry).length > 1 ? Object.entries(o.byCountry).sort((a, b) => b[1] - a[1]).map(([c, n]) => <span key={c}>{countryName(c, locale)} : <strong>{n.toLocaleString(locale)}</strong></span>) : (['rj', 'sv', 'lj'] as const).map((k) => o.byKind[k] ? <span key={k}>{d.kinds[k]} : <strong>{o.byKind[k].toLocaleString(locale)}</strong></span> : null)}
             <span>{d.updated} : <strong>{fmtDate(o.last, locale)}</strong></span>
           </p>
           <form className="filters" action={base} method="get">
+            {Object.keys(o.byCountry).length > 1 && (
+              <label>{d.countryLabel}
+                <select name="c" defaultValue={f.country}>
+                  <option value="">{d.filters.all}</option>
+                  {Object.keys(o.byCountry).sort().map((c) => <option key={c} value={c}>{countryName(c, locale)}</option>)}
+                </select>
+              </label>
+            )}
             <label>{d.filters.sector}
               <select name="s" defaultValue={f.sector}>
                 <option value="">{d.filters.all}</option>
@@ -85,7 +95,7 @@ export default async function Distressed({ params, searchParams }: P) {
             <label>{d.filters.kind}
               <select name="k" defaultValue={f.kind}>
                 <option value="">{d.filters.all}</option>
-                {(['rj', 'sv', 'lj'] as const).map((k) => <option key={k} value={k}>{d.kinds[k]}</option>)}
+                {(['rj', 'sv', 'lj', 'bk', 'rs'] as const).filter((k) => o.byKind[k]).map((k) => <option key={k} value={k}>{d.kinds[k]}</option>)}
               </select>
             </label>
             <label>{d.filters.staff}
