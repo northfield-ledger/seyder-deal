@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { href, isLocale, localeNames, locales, SITE_URL } from '@/lib/i18n';
 import { t } from '@/lib/dict';
 import { t2 } from '@/lib/dict2';
+import { t3 } from '@/lib/dict3';
 import { DEMO_MODE } from '@/lib/store';
 import '../globals.css';
 
@@ -32,6 +33,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             <nav aria-label="Main">
               <Link href={href(locale, 'listings')}>{d.nav.browse}</Link>
               <Link href={href(locale, 'valuation')}>{d2.navValuation}</Link>
+              <Link href={href(locale, 'prices')}>{t3(locale).nav}</Link>
               <Link href={href(locale, 'confidential')}>{d2.navConfidential}</Link>
               <Link href={href(locale, 'blog')}>{d.nav.blog}</Link>
               <Link className="btn small" href={href(locale, 'sell')}>{d.nav.sell}</Link>

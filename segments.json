@@ -61,5 +61,12 @@
     "de": "vertrauliche-mandate",
     "es": "operaciones-confidenciales",
     "it": "operazioni-riservate"
+  },
+  "prices": {
+    "fr": "prix-de-cession",
+    "en": "sale-prices",
+    "de": "verkaufspreise",
+    "es": "precios-de-venta",
+    "it": "prezzi-di-vendita"
   }
 }

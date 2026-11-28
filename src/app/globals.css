@@ -119,3 +119,15 @@ summary { font-weight: 600; cursor: pointer; }
 .result .big { font: 700 clamp(1.6rem, 4vw, 2.4rem) var(--serif); color: var(--accent); margin: 8px 0 0; }
 .result .big span { color: var(--muted); font-weight: 400; }
 .card + .card { margin-top: 12px; }
+
+/* Tableaux de données (prix de cession) */
+.table-wrap { overflow-x: auto; margin: 12px 0; }
+table.data { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+table.data th, table.data td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e6e6e1; vertical-align: top; }
+table.data th { font-weight: 600; color: var(--muted); white-space: nowrap; }
+table.data .num { text-align: right; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.small { font-size: 0.85rem; }
+.kpis { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 16px 0; }
+.depts { list-style: none; padding: 0; columns: 3 240px; column-gap: 28px; }
+.depts li { padding: 3px 0; break-inside: avoid; }

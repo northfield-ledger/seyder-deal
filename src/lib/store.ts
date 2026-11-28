@@ -35,6 +35,9 @@ export type Filters = { q?: string; country?: string; sector?: string; maxPrice?
 const url = process.env.DATABASE_URL;
 const sql = url ? postgres(url, { max: 5, prepare: false, ssl: process.env.DATABASE_SSL === 'disable' || /localhost|127\.0\.0\.1/.test(url) ? false : 'require' }) : null;
 
+/** Connexion partagée (null en mode démo). */
+export const db = sql;
+
 /** Sans base de données, le site affiche des exemples fictifs et n'enregistre rien. */
 export const DEMO_MODE = !sql;
 /** NOINDEX=1 : site réel mais non indexable (avant bascule sur le domaine définitif). */

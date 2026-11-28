@@ -4,6 +4,7 @@ import { EU_COUNTRIES, countrySlug, SECTOR_KEYS, sectorSlug } from '@/lib/taxono
 import { allPublishedSlugs, facetCounts } from '@/lib/store';
 import { sourcesForCountry } from '@/lib/sources';
 import { allPosts, translationsOf } from '@/lib/blog';
+import { bodaccOverview, deptSlug } from '@/lib/bodacc';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const s of slugs) {
     const l: Locale = isLocale(s.lang) ? s.lang : 'en';
     out.push({ url: abs(href(l, 'listings', s.slug)), lastModified: new Date(s.created_at), priority: 0.5 });
+  }
+  // Prix de cession (BODACC) : index en 5 langues, pages département en français à partir de 10 ventes.
+  const prices = await bodaccOverview().catch(() => null);
+  if (prices && prices.priced >= 100) {
+    out.push(...multi((l) => href(l, 'prices'), 0.8));
+    for (const x of prices.depts) {
+      if (x.n >= 10) out.push({ url: abs(href('fr', 'prices', deptSlug(x.k, x.name))), changeFrequency: 'weekly', priority: 0.6 });
+    }
   }
   for (const p of allPosts()) {
     const languages = Object.fromEntries(translationsOf(p).map((t) => [t.locale, abs(href(t.locale, 'blog', t.slug))]));

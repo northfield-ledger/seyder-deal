@@ -43,4 +43,29 @@ create table if not exists inquiries (
   created_at timestamptz not null default now()
 );
 
+-- Cessions conclues publiées au BODACC (open data DILA, Licence Ouverte 2.0). Aucun nom de personne stocké.
+create table if not exists bodacc_sales (
+  id         text primary key,
+  pub_date   date not null,
+  dept       text,
+  dept_name  text,
+  region     text,
+  city       text,
+  postcode   text,
+  activity   text,
+  sector     text not null default 'other',
+  price_eur  bigint,
+  siren      text,            -- sert au dédoublonnage, jamais affiché
+  url        text,
+  created_at timestamptz not null default now()
+);
+create index if not exists bodacc_dept_idx on bodacc_sales (dept, pub_date desc);
+create index if not exists bodacc_date_idx on bodacc_sales (pub_date desc);
+
+create table if not exists kv (
+  k          text primary key,
+  v          text not null,
+  updated_at timestamptz not null default now()
+);
+
 `;
