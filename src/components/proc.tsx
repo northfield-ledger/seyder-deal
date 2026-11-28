@@ -6,6 +6,7 @@ import { fmtDate } from '@/components/prices';
 
 function eur(n: number | null, locale: Locale): string {
   if (n == null) return '';
+  if (Math.abs(n) < 1_000_000) return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
   return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 }).format(n);
 }
 
@@ -16,7 +17,7 @@ function Accounts({ fin, locale }: { fin: Fin[] | null; locale: Locale }) {
     <span className="small">
       {fin.map((f) => (
         <span key={f.y} className="fin-line">
-          <strong>{f.y}</strong>{f.ca != null ? ` ${d.revenue} ${eur(f.ca, locale)}` : ''}{f.rn != null ? ` · ${d.net} ${eur(f.rn, locale)}` : ''}
+          <strong>{f.y}</strong>{f.ca ? ` ${d.revenue} ${eur(f.ca, locale)}` : ''}{f.rn != null ? ` · ${d.net} ${eur(f.rn, locale)}` : ''}
         </span>
       ))}
     </span>

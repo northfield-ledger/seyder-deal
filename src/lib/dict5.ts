@@ -1,6 +1,7 @@
 import type { Locale } from './i18n';
 
 const fr = {
+  eu: { title: "Autres pays de l'Union européenne", text: "Ces données couvrent la France. Pour les autres pays, la recherche officielle interconnectée des registres d'insolvabilité est gratuite sur le portail e-Justice européen. Les Pays-Bas sont le prochain pays intégré ici.", search: 'Recherche européenne officielle (e-Justice)', registers: 'Registres nationaux, pays par pays' },
   filters: { all: 'Tous', sector: 'Secteur', dept: 'Département', kind: 'Procédure', staff: 'Effectif', staff10: '10 salariés et plus', staff50: '50 salariés et plus', accounts: 'Comptes publiés uniquement', submit: 'Filtrer', reset: 'Réinitialiser' },
   results: (n: number) => `${n.toLocaleString('fr')} société${n > 1 ? 's' : ''}`,
   accounts: 'Comptes publiés',
@@ -36,6 +37,7 @@ const fr = {
 type D5 = typeof fr;
 
 const en: D5 = {
+  eu: { title: 'Other European Union countries', text: 'This data covers France. For other countries, the official interconnected search of national insolvency registers is free on the European e-Justice Portal. The Netherlands is the next country to be added here.', search: 'Official European search (e-Justice)', registers: 'National registers, country by country' },
   filters: { all: 'All', sector: 'Sector', dept: 'Department', kind: 'Proceedings', staff: 'Staff', staff10: '10 employees or more', staff50: '50 employees or more', accounts: 'Published accounts only', submit: 'Filter', reset: 'Reset' },
   results: (n) => `${n.toLocaleString('en')} compan${n > 1 ? 'ies' : 'y'}`,
   accounts: 'Published accounts',
@@ -70,6 +72,7 @@ const en: D5 = {
 };
 
 const de: D5 = {
+  eu: { title: 'Weitere Länder der Europäischen Union', text: 'Diese Daten betreffen Frankreich. Für andere Länder ist die amtliche vernetzte Suche in den nationalen Insolvenzregistern im Europäischen Justizportal kostenlos. Die Niederlande werden hier als nächstes Land ergänzt.', search: 'Amtliche europäische Suche (e-Justice)', registers: 'Nationale Register, Land für Land' },
   filters: { all: 'Alle', sector: 'Branche', dept: 'Département', kind: 'Verfahren', staff: 'Mitarbeiter', staff10: '10 Mitarbeiter und mehr', staff50: '50 Mitarbeiter und mehr', accounts: 'Nur mit veröffentlichten Abschlüssen', submit: 'Filtern', reset: 'Zurücksetzen' },
   results: (n) => `${n.toLocaleString('de')} Gesellschaft${n > 1 ? 'en' : ''}`,
   accounts: 'Veröffentlichte Abschlüsse',
@@ -104,6 +107,7 @@ const de: D5 = {
 };
 
 const es: D5 = {
+  eu: { title: 'Otros países de la Unión Europea', text: 'Estos datos cubren Francia. Para los demás países, la búsqueda oficial interconectada de los registros de insolvencia es gratuita en el Portal Europeo de e-Justicia. Los Países Bajos son el próximo país que se integrará aquí.', search: 'Búsqueda europea oficial (e-Justicia)', registers: 'Registros nacionales, país por país' },
   filters: { all: 'Todos', sector: 'Sector', dept: 'Departamento', kind: 'Procedimiento', staff: 'Plantilla', staff10: '10 empleados o más', staff50: '50 empleados o más', accounts: 'Solo con cuentas publicadas', submit: 'Filtrar', reset: 'Restablecer' },
   results: (n) => `${n.toLocaleString('es')} sociedad${n > 1 ? 'es' : ''}`,
   accounts: 'Cuentas publicadas',
@@ -138,6 +142,7 @@ const es: D5 = {
 };
 
 const it: D5 = {
+  eu: { title: "Altri paesi dell'Unione europea", text: "Questi dati riguardano la Francia. Per gli altri paesi, la ricerca ufficiale interconnessa dei registri fallimentari è gratuita sul portale europeo e-Justice. I Paesi Bassi sono il prossimo paese integrato qui.", search: 'Ricerca europea ufficiale (e-Justice)', registers: 'Registri nazionali, paese per paese' },
   filters: { all: 'Tutti', sector: 'Settore', dept: 'Dipartimento', kind: 'Procedura', staff: 'Organico', staff10: '10 dipendenti e oltre', staff50: '50 dipendenti e oltre', accounts: 'Solo con bilanci pubblicati', submit: 'Filtra', reset: 'Azzera' },
   results: (n) => `${n.toLocaleString('it')} società`,
   accounts: 'Bilanci pubblicati',

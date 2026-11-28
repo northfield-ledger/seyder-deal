@@ -147,6 +147,12 @@ export default async function Distressed({ params, searchParams }: P) {
           </ul>
         </>
       )}
+      <h2>{d.eu.title}</h2>
+      <p>{d.eu.text}</p>
+      <ul className="sources">
+        <li><a href="https://webgate.ec.europa.eu/iri/index.html" rel="noopener" target="_blank">{d.eu.search} ↗</a></li>
+        <li><a href="https://e-justice.europa.eu/topics/registers-business-insolvency-land/bankruptcy-and-insolvency-registers_en" rel="noopener" target="_blank">{d.eu.registers} ↗</a></li>
+      </ul>
       <p className="muted small">{d.source}</p>
     </div>
   );

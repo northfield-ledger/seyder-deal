@@ -234,7 +234,7 @@ async function tick(): Promise<void> {
       turn++;
     }
     key = 'enrich';
-    await enrichProc(40);
+    await enrichProc(100);
     key = 'alerts';
     await runAlerts();
     await kvSet('bodacc_last_error', '');

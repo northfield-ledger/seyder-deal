@@ -8,7 +8,7 @@ import { href, isLocale, Locale } from './i18n';
 import { isCountry, isSector } from './taxonomy';
 import { createBulkListings, createDirectListing, createInquiry, createLead, getListing, MAX_PRICE_EUR, setStatus, setStatusByContact } from './store';
 import { parseListingsCsv } from './csv';
-import { createAlert } from './bodacc';
+import { confirmAlert, createAlert } from './bodacc';
 import { t5 } from './dict5';
 import { randomBytes } from 'node:crypto';
 import { SITE_URL } from './i18n';
@@ -205,6 +205,11 @@ export async function subscribeAlert(fd: FormData): Promise<void> {
   const dept = str(fd, 'dept', 3).toUpperCase();
   if (!isEmail(email) || fd.get('consent') !== 'on' || (sector && !isSector(sector)) || (dept && !/^[0-9A-Z]{2,3}$/.test(dept))) redirect(`${back}?alert=error#alert`);
   const token = await createAlert(email, sector || null, dept || null, locale, randomBytes(24).toString('hex'));
+  // Sans service d'envoi configuré, l'inscription (case cochée) vaut confirmation.
+  if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM) {
+    await confirmAlert(token);
+    redirect(`${back}?alert=ok#alert`);
+  }
   const d = t5(locale).alert;
   await sendMail(email, d.confirmSubject, `${d.confirmBody}\n\n${SITE_URL}/api/alerts?c=${token}\n\n${d.unsub} ${SITE_URL}/api/alerts?u=${token}`);
   redirect(`${back}?alert=pending#alert`);
