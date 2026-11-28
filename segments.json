@@ -89,5 +89,12 @@
     "de": "rechner",
     "es": "calculadoras",
     "it": "calcolatori"
+  },
+  "privacy": {
+    "fr": "confidentialite",
+    "en": "privacy",
+    "de": "datenschutz",
+    "es": "privacidad",
+    "it": "privacy"
   }
 }

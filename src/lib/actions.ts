@@ -8,7 +8,7 @@ import { href, isLocale, Locale } from './i18n';
 import { isCountry, isSector } from './taxonomy';
 import { createBulkListings, createDirectListing, createInquiry, createLead, getListing, MAX_PRICE_EUR, setStatus, setStatusByContact } from './store';
 import { parseListingsCsv } from './csv';
-import { confirmAlert, createAlert } from './bodacc';
+import { confirmAlert, createAlert, optOut } from './bodacc';
 import { t5 } from './dict5';
 import { randomBytes } from 'node:crypto';
 import { SITE_URL } from './i18n';
@@ -121,6 +121,14 @@ export async function moderateAll(fd: FormData): Promise<void> {
     revalidatePath('/', 'layout');
   }
   redirect('/fr/admin');
+}
+
+/** Retrait d'une société des listes de procédures (demande RGPD), par SIREN ou identifiant pays:code. */
+export async function removeCompany(fd: FormData): Promise<void> {
+  if (!(await isAdmin())) redirect('/fr/admin');
+  const ok = await optOut(str(fd, 'siren', 30));
+  revalidatePath('/', 'layout');
+  redirect(`/fr/admin?optout=${ok ? 'ok' : 'error'}`);
 }
 
 // --- Dépôt en masse pour courtiers et cabinets (fichier CSV) ---

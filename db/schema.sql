@@ -101,6 +101,12 @@ create index if not exists bodacc_proc_v_idx on bodacc_proc (v) where v < 2;
 create index if not exists bodacc_proc_sector_idx on bodacc_proc (sector, pub_date desc);
 
 -- Alertes e-mail gratuites par secteur et département (double consentement).
+-- Sociétés retirées à la demande (RGPD, droit d'opposition) : jamais réimportées.
+create table if not exists proc_optout (
+  siren      text primary key,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists proc_alerts (
   id         bigserial primary key,
   email      text not null,

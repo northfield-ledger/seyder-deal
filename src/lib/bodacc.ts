@@ -239,6 +239,7 @@ async function tick(): Promise<void> {
     key = 'alerts';
     await runAlerts();
     await syncEurope();
+    await purgePersonal();
     await kvSet('bodacc_last_error', '');
   } catch (e) {
     retryAfter = Date.now() + 15 * 60 * 1000;
@@ -729,6 +730,7 @@ export function parseEstonia(csv: Buffer): EuRow[] {
   const iStatusTxt = find('ettevotja_staatus_tekstina');
   const iAddr = head.findIndex((h) => h === 'asukoht_ettevotja_aadressis' || h === 'asukoha_ehak_tekstina');
   const iLink = find('teabesysteemi_link');
+  const iForm = head.findIndex((h) => h.includes('oiguslik_vorm') && !h.includes('alaliik'));
   if (iName < 0 || iCode < 0 || (iStatus < 0 && iStatusTxt < 0)) throw new Error(`Estonie : colonnes inattendues (${head.slice(0, 8).join(',')})`);
   const out: EuRow[] = [];
   let pos = nl + 1;
@@ -745,6 +747,10 @@ export function parseEstonia(csv: Buffer): EuRow[] {
     const st = iStatus >= 0 ? (c[iStatus] || '').trim().toUpperCase() : '';
     const txt = iStatusTxt >= 0 ? (c[iStatusTxt] || '').trim() : '';
     if (!/^\d{8}$/.test(code) || !name || !(st === 'N' || /pankrot/i.test(txt))) continue;
+    // RGPD : uniquement des personnes morales. Les entrepreneurs individuels (FIE) portent le nom d'une personne.
+    const form = iForm >= 0 ? (c[iForm] || '').trim() : '';
+    if (/f[üu][üu]silisest isikust|^FIE$/i.test(form) || /\bFIE\b/.test(name)) continue;
+    if (iForm < 0 && !/\b(OÜ|AS|TÜ|UÜ|MTÜ|SA|osaühing|aktsiaselts|ühistu|ühing)\b/i.test(name)) continue;
     const link = iLink >= 0 ? (c[iLink] || '').trim() : '';
     out.push({
       siren: `EE:${code}`,
@@ -801,4 +807,29 @@ export async function syncEurope(): Promise<void> {
     result.EE = `erreur : ${(e as Error).message}`.slice(0, 160);
   }
   await kvSet('eu_last_result', `${today} ${JSON.stringify(result)}`);
+}
+
+// --- RGPD : retrait à la demande et durées de conservation ---
+
+/** Retire une société des listes et empêche sa réimportation. */
+export async function optOut(id: string): Promise<boolean> {
+  if (!db) return false;
+  const siren = id.trim().toUpperCase().replace(/\s/g, '');
+  if (!/^(\d{9}|[A-Z]{2}:[A-Z0-9]{4,20})$/.test(siren)) return false;
+  await db`insert into proc_optout (siren) values (${siren}) on conflict do nothing`;
+  await db`delete from bodacc_proc where siren = ${siren}`;
+  return true;
+}
+
+/** Une fois par jour : applique les retraits et supprime les données personnelles arrivées au terme de leur conservation. */
+export async function purgePersonal(): Promise<void> {
+  if (!db) return;
+  const last = await kvGet('purge_last');
+  if (last && Date.now() - Date.parse(last) < 20 * 3600 * 1000) return;
+  await db`delete from bodacc_proc where siren in (select siren from proc_optout)`;
+  await db`delete from proc_alerts where not confirmed and created_at < now() - interval '30 days'`;
+  await db`delete from inquiries where created_at < now() - interval '3 years'`;
+  await db`delete from leads where created_at < now() - interval '3 years'`.catch(() => null); // table créée au premier contact
+  await db`update listings set contact_name = null, contact_email = null where status in ('rejected', 'sold') and created_at < now() - interval '3 years'`;
+  await kvSet('purge_last', new Date().toISOString());
 }
