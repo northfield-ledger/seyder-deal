@@ -570,7 +570,7 @@ export async function procSearch(f: ProcFilters): Promise<{ rows: ProcRow[]; tot
   if (q.length >= 2) {
     const like = `%${q.replace(/[%_\\]/g, '')}%`;
     const codes = nafSearch(q);
-    conds.push(codes.length ? db`(name ilike ${like} or replace(coalesce(naf, ''), '.', '') in ${db(codes)})` : db`name ilike ${like}`);
+    conds.push(codes.length ? db`(name ilike ${like} or city ilike ${like} or replace(coalesce(naf, ''), '.', '') in ${db(codes)})` : db`(name ilike ${like} or city ilike ${like})`);
   }
   const where = conds.reduce((a, c) => db!`${a} and ${c}`);
   const offset = Math.max(0, (f.page ?? 1) - 1) * PROC_PAGE;

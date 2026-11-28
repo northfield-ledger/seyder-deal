@@ -8,7 +8,13 @@ import { searchListings } from '@/lib/store';
 import { bodaccOverview, procOverview } from '@/lib/bodacc';
 import { t3 } from '@/lib/dict3';
 import { t5 } from '@/lib/dict5';
-import { JsonLd, ListingGrid, SearchForm } from '@/components/ui';
+import { JsonLd, ListingGrid } from '@/components/ui';
+import { HOME } from '@/lib/dict7';
+import { TOOL_SHORT } from '@/lib/dict6';
+import { TOOL_SLUGS, toolsFor } from '@/lib/tools';
+import { nafLabel } from '@/lib/naf';
+import { staffLabel } from '@/lib/dict5';
+import { fmtDate } from '@/components/prices';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ locale: Locale }> };
@@ -23,30 +29,83 @@ export default async function Home({ params }: P) {
   const { locale } = await params;
   const d = t(locale);
   const d2 = t2(locale);
+  const h = HOME[locale];
+  const sh = TOOL_SHORT[locale];
   const [{ items }, prices, proc] = await Promise.all([searchListings({ limit: 6 }), bodaccOverview().catch(() => null), procOverview().catch(() => null)]);
+  const nCountries = proc ? Object.keys(proc.byCountry).length : 0;
   return (
     <>
-      <section className="hero">
-        <div className="wrap">
-          <h1>{d.heroTitle}</h1>
-          <p className="lead">{d.heroSub}</p>
-          <SearchForm locale={locale} />
-          <p><Link className="link-strong" href={href(locale, 'sell')}>{d.sellCta} →</Link></p>
-          {(prices?.priced || proc?.total) ? (
-            <p className="kpis">
-              {prices?.priced ? <Link href={href(locale, 'prices')}><strong>{prices.priced.toLocaleString(locale)}</strong> {t3(locale).kpiSales} →</Link> : null}
-              {proc?.total ? <Link href={href(locale, 'distressed')}><strong>{proc.total.toLocaleString(locale)}</strong> {t5(locale).kpi} →</Link> : null}
+      <section className="hero2">
+        <div className="wrap hero2-grid">
+          <div>
+            <p className="eyebrow">{h.eyebrow}</p>
+            <h1>{proc?.total ? <>{h.headNum(proc.total.toLocaleString(locale))}<br />{h.headRest.split(' ').slice(0, -1).join(' ')} <em>{h.headRest.split(' ').slice(-1)}</em></> : h.headFallback}</h1>
+            <p className="hero2-sub">{h.sub}</p>
+            <p className="cta-row">
+              <Link className="btn gold" href={href(locale, 'distressed')}>{h.cta1} →</Link>
+              <Link className="btn outline" href={href(locale, 'sell')}>{h.cta2} →</Link>
             </p>
-          ) : null}
+            <ul className="checks">{h.checks.map((c) => <li key={c}>{c}</li>)}</ul>
+          </div>
+          <div className="tiles">
+            {proc?.total ? <Link className="tile t-light" href={href(locale, 'distressed')}><strong>{proc.total.toLocaleString(locale)}</strong><span>{h.tProc}</span></Link> : null}
+            {prices?.priced ? <Link className="tile t-gold" href={href(locale, 'prices')}><strong>{prices.priced.toLocaleString(locale)}</strong><span>{h.tPrices}</span></Link> : null}
+            <Link className="tile t-dark" href={href(locale, 'tools')}><strong>{toolsFor(locale).length + 1}</strong><span>{h.tTools}</span></Link>
+            {nCountries > 1 ? <Link className="tile t-line" href={href(locale, 'distressed')}><strong>{nCountries}</strong><span>{h.tCountries}</span></Link> : null}
+          </div>
         </div>
       </section>
 
+      <section className="wrap">
+        <form className="bigsearch" action={href(locale, 'distressed')} method="get">
+          <input type="search" name="q" maxLength={60} placeholder={h.searchPh} aria-label={h.search} />
+          <button className="btn" type="submit">{h.search}</button>
+        </form>
+        <div className="doors">
+          {([['listings', 0], ['valuation', 1], ['prices', 2]] as const).map(([seg, i]) => (
+            <Link key={seg} className="door" href={href(locale, seg)}><strong>{h.doors[i][0]}</strong><span>{h.doors[i][1]}</span><em>→</em></Link>
+          ))}
+        </div>
+      </section>
+
+      {proc?.recent.length ? (
+        <section className="wrap section">
+          <div className="section-head">
+            <h2>{h.recent}</h2>
+            <Link href={href(locale, 'distressed')}>{h.recentAll} →</Link>
+          </div>
+          <div className="grid">
+            {proc.recent.slice(0, 6).map((r) => (
+              <a key={r.siren} className="card pcard" href={r.url || href(locale, 'distressed')} rel="noopener nofollow" target="_blank">
+                <div className="card-meta"><span className="tag">{t5(locale).kinds[r.kind]}</span><span>{fmtDate(r.pub_date, locale)}</span></div>
+                <h3 lang="fr">{r.name}</h3>
+                <p>{(locale === 'fr' && nafLabel(r.naf)) || sectorName(r.sector, locale)}</p>
+                <div className="card-foot"><span>{r.city}{r.dept ? ` (${r.dept})` : ''}</span><span>{staffLabel(r.staff, locale)}</span></div>
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {items.length ? (
+        <section className="wrap section">
+          <div className="section-head">
+            <h2>{d.latest}</h2>
+            <Link href={href(locale, 'listings')}>{d.seeAll}</Link>
+          </div>
+          <ListingGrid items={items} locale={locale} />
+        </section>
+      ) : null}
+
       <section className="wrap section">
         <div className="section-head">
-          <h2>{d.latest}</h2>
-          <Link href={href(locale, 'listings')}>{d.seeAll}</Link>
+          <h2>{h.tools}</h2>
+          <Link href={href(locale, 'tools')}>{h.toolsAll} →</Link>
         </div>
-        <ListingGrid items={items} locale={locale} />
+        <div className="tool-grid">
+          <Link className="tool-card" href={href(locale, 'valuation')}><strong>{sh.valuation[0]}</strong><span>{sh.valuation[1]}</span></Link>
+          {toolsFor(locale).map((k) => <Link key={k} className="tool-card" href={href(locale, 'tools', TOOL_SLUGS[k][locale])}><strong>{sh[k][0]}</strong><span>{sh[k][1]}</span></Link>)}
+        </div>
       </section>
 
       <section className="wrap section two">
