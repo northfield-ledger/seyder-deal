@@ -1,14 +1,16 @@
 :root {
-  --ink: #16202e;
-  --muted: #5d6675;
-  --paper: #f8f6f1;
+  --ink: #0f1218;
+  --muted: #5c6370;
+  --paper: #f7f5ef;
   --card: #ffffff;
-  --line: #e4dfd3;
-  --accent: #0e5a47;
+  --line: #e7e3d9;
+  --accent: #0f1218;
   --accent-ink: #ffffff;
-  --gold: #a87b2f;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --blue: #2447f9;
+  --blue-soft: #e9edff;
+  --gold: #2447f9;
+  --sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --serif: var(--sans);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -213,3 +215,53 @@ table.data .num { text-align: right; white-space: nowrap; }
 .tag { background: #0b3d31; color: #fff; border-radius: 999px; padding: 3px 10px; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
 .card, .tool-card, .promo, .steps li { border-radius: 16px; }
 @media (max-width: 900px) { .hero2-grid, .doors { grid-template-columns: 1fr; } .hero2 { padding: 48px 0 56px; } .bigsearch { flex-direction: column; } }
+
+
+/* --- Identité 3 : claire, sobre --- */
+h1, h2, h3 { font-weight: 560; letter-spacing: -0.025em; }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.06; }
+h2 { font-size: 1.6rem; }
+a { color: var(--ink); }
+.logo { letter-spacing: -0.03em; font-weight: 650; }
+.logo span { color: var(--blue); }
+.btn { border-radius: 999px; padding: 12px 22px; font-weight: 550; }
+.btn.ghost { color: var(--ink); border-color: var(--line); background: var(--card); }
+.bar nav a:not(.btn):hover { background: #efece4; color: var(--ink); }
+.link-strong { color: var(--ink); }
+.hero2 { background: var(--paper); color: var(--ink); padding: 72px 0 70px; border-bottom: 1px solid var(--line); }
+.eyebrow { color: var(--muted); }
+.eyebrow::before { color: var(--blue); }
+.hero2 h1 { font-size: clamp(2.5rem, 5.4vw, 4.4rem); font-weight: 520; letter-spacing: -0.035em; line-height: 1.02; }
+.hero2 h1 em { color: var(--blue); text-decoration-color: var(--blue); text-decoration-thickness: 3px; }
+.hero2-sub { color: var(--muted); }
+.btn.gold { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.outline { background: var(--card); border-color: var(--line); color: var(--ink); }
+.checks { color: var(--muted); }
+.checks li::before { background: var(--blue); }
+.tile { border-radius: 22px; min-height: 160px; }
+.tile strong { font-weight: 520; letter-spacing: -0.03em; }
+.t-light { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.t-gold { background: var(--blue-soft); color: var(--ink); }
+.t-dark { background: var(--ink); color: #fff; border: 0; }
+.t-line { background: #efece4; color: var(--ink); border: 0; }
+.bigsearch { margin-top: -34px; border-radius: 999px; padding: 8px 8px 8px 20px; box-shadow: 0 10px 34px rgba(15,18,24,.08); }
+.bigsearch .btn { border-radius: 999px; }
+.door { border-radius: 20px; }
+.door strong, .tool-card strong { font-weight: 560; letter-spacing: -0.02em; }
+.door em { background: var(--ink); }
+.door:hover, .pcard:hover, .tool-card:hover, .promo:hover { border-color: var(--ink); }
+.tool-card em { color: var(--blue); }
+.tag { background: #efece4; color: var(--ink); font-weight: 550; }
+.card, .tool-card, .promo, .steps li { border-radius: 20px; }
+.pcard { padding: 0; overflow: hidden; gap: 0; }
+.pcard .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.cover { height: 96px; display: grid; place-items: center; }
+.cover svg { width: 40px; height: 40px; stroke: var(--ink); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.c0 { background: #e9edff; } .c1 { background: #fdeee2; } .c2 { background: #e6f3ec; } .c3 { background: #f3ecf9; } .c4 { background: #fbf3d0; } .c5 { background: #e8f1f5; }
+.alert-band { border-color: var(--line); border-radius: 20px; }
+.nudge { border-color: var(--line); border-radius: 18px; }
+.result .big { color: var(--ink); letter-spacing: -0.03em; }
+.steps li::before { color: var(--blue); }
+.sub a:hover { background: #efece4; }
+.site-footer a { color: inherit; }
+@media (max-width: 900px) { .bigsearch { border-radius: 22px; padding: 10px; } }

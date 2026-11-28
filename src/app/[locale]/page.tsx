@@ -10,6 +10,7 @@ import { t3 } from '@/lib/dict3';
 import { t5 } from '@/lib/dict5';
 import { JsonLd, ListingGrid } from '@/components/ui';
 import { HOME } from '@/lib/dict7';
+import { SectorCover } from '@/components/sector';
 import { TOOL_SHORT } from '@/lib/dict6';
 import { TOOL_SLUGS, toolsFor } from '@/lib/tools';
 import { nafLabel } from '@/lib/naf';
@@ -39,7 +40,7 @@ export default async function Home({ params }: P) {
         <div className="wrap hero2-grid">
           <div>
             <p className="eyebrow">{h.eyebrow}</p>
-            <h1>{proc?.total ? <>{h.headNum(proc.total.toLocaleString(locale))}<br />{h.headRest.split(' ').slice(0, -1).join(' ')} <em>{h.headRest.split(' ').slice(-1)}</em></> : h.headFallback}</h1>
+            <h1>{h.head[0]} <em>{h.head[1]}</em></h1>
             <p className="hero2-sub">{h.sub}</p>
             <p className="cta-row">
               <Link className="btn gold" href={href(locale, 'distressed')}>{h.cta1} →</Link>
@@ -77,10 +78,13 @@ export default async function Home({ params }: P) {
           <div className="grid">
             {proc.recent.slice(0, 6).map((r) => (
               <a key={r.siren} className="card pcard" href={r.url || href(locale, 'distressed')} rel="noopener nofollow" target="_blank">
-                <div className="card-meta"><span className="tag">{t5(locale).kinds[r.kind]}</span><span>{fmtDate(r.pub_date, locale)}</span></div>
-                <h3 lang="fr">{r.name}</h3>
-                <p>{(locale === 'fr' && nafLabel(r.naf)) || sectorName(r.sector, locale)}</p>
-                <div className="card-foot"><span>{r.city}{r.dept ? ` (${r.dept})` : ''}</span><span>{staffLabel(r.staff, locale)}</span></div>
+                <SectorCover sector={r.sector} />
+                <div className="body">
+                  <div className="card-meta"><span className="tag">{t5(locale).kinds[r.kind]}</span><span>{fmtDate(r.pub_date, locale)}</span></div>
+                  <h3 lang="fr">{r.name}</h3>
+                  <p>{(locale === 'fr' && nafLabel(r.naf)) || sectorName(r.sector, locale)}</p>
+                  <div className="card-foot"><span>{r.city}{r.dept ? ` (${r.dept})` : ''}</span><span>{staffLabel(r.staff, locale)}</span></div>
+                </div>
               </a>
             ))}
           </div>

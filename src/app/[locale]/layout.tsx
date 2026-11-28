@@ -12,6 +12,7 @@ import { PRIVACY } from '@/lib/privacy';
 import { Nudge } from '@/components/nudge';
 import { t5 } from '@/lib/dict5';
 import { DEMO_MODE } from '@/lib/store';
+import { GeistSans } from 'geist/font/sans';
 import '../globals.css';
 
 export function generateStaticParams() {
@@ -30,7 +31,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const d = t(locale);
   const d2 = t2(locale);
   return (
-    <html lang={locale}>
+    <html lang={locale} className={GeistSans.variable}>
       <body>
         {DEMO_MODE && <div className="demo">{d.demoBanner}</div>}
         <header className="site-header">
