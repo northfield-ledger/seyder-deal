@@ -27,7 +27,7 @@ services:
       - "3000"
     labels:
       - traefik.enable=true
-      - 'traefik.http.routers.sdeal.rule=Host("seyder-deal.com") || Host("www.seyder-deal.com")'
+      - traefik.http.routers.sdeal.rule=Host(`seyder-deal.com`) || Host(`www.seyder-deal.com`)
       - traefik.http.routers.sdeal.priority=1000
       - traefik.http.routers.sdeal.entrypoints=websecure
       - traefik.http.routers.sdeal.tls.certresolver=letsencrypt
