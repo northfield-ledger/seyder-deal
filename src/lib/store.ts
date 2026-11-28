@@ -229,3 +229,18 @@ export async function recentLeads(): Promise<Lead[]> {
   await ensureLeads();
   return sql<Lead[]>`select * from leads order by created_at desc limit 200`;
 }
+
+export async function ensureSchema(): Promise<void> {
+  if (!sql) return;
+  const { SCHEMA } = await import('./schema');
+  for (let i = 0; i < 40; i++) {
+    try {
+      await sql.unsafe(SCHEMA);
+      console.log('schema ok');
+      return;
+    } catch (e) {
+      console.error('schema: base pas prête, nouvel essai', (e as Error).message);
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+}

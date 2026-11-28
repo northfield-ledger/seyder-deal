@@ -8,7 +8,6 @@ services:
       POSTGRES_DB: sd
     volumes:
       - dbdata:/var/lib/postgresql/data
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sd -d sd"]
       interval: 5s
@@ -42,16 +41,15 @@ services:
           if(srv.closeAllConnections)srv.closeAllConnections();
         }catch(e){L('ERREUR '+(e&&e.stack||e)+' '+(e&&e.cause?(e.cause.code||e.cause.message):''));setTimeout(()=>process.exit(1),120000)}})();
     depends_on:
-      db:
-        condition: service_healthy
+      - db
     environment:
       SITE_DIST: https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/dist
       DATABASE_URL: postgres://sd:${DB_PASSWORD}@db:5432/sd
       DATABASE_SSL: disable
-      NEXT_PUBLIC_SITE_URL: https://${SITE_HOST:?}
+      NEXT_PUBLIC_SITE_URL: https://seyder-deal.com
       ADMIN_TOKEN: ${ADMIN_TOKEN:?}
       INGEST_TOKEN: ${INGEST_TOKEN:?}
-      NOINDEX: ${NOINDEX:-1}
+      NOINDEX: ${NOINDEX:-0}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
@@ -60,15 +58,15 @@ services:
     labels:
       # Le Traefik déjà présent sur le VPS (réseau hôte, résolveur letsencrypt) route et gère le HTTPS.
       - traefik.enable=true
-      - traefik.http.routers.seyder-deal.rule=${TRAEFIK_RULE:?}
-      - traefik.http.routers.seyder-deal.entrypoints=websecure
-      - traefik.http.routers.seyder-deal.tls.certresolver=letsencrypt
-      - traefik.http.services.seyder-deal.loadbalancer.server.port=3000
-      - traefik.http.routers.seyder-deal.middlewares=seyder-deal-sec
-      - traefik.http.middlewares.seyder-deal-sec.headers.stsSeconds=31536000
-      - traefik.http.middlewares.seyder-deal-sec.headers.contentTypeNosniff=true
-      - traefik.http.middlewares.seyder-deal-sec.headers.frameDeny=true
-      - traefik.http.middlewares.seyder-deal-sec.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.routers.sdeal.rule=Host(`seyder-deal.com`) || Host(`www.seyder-deal.com`)
+      - traefik.http.routers.sdeal.entrypoints=websecure
+      - traefik.http.routers.sdeal.tls.certresolver=letsencrypt
+      - traefik.http.services.sdeal.loadbalancer.server.port=3000
+      - traefik.http.routers.sdeal.middlewares=sdeal-sec
+      - traefik.http.middlewares.sdeal-sec.headers.stsSeconds=31536000
+      - traefik.http.middlewares.sdeal-sec.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.sdeal-sec.headers.frameDeny=true
+      - traefik.http.middlewares.sdeal-sec.headers.referrerPolicy=strict-origin-when-cross-origin
 
 volumes:
   dbdata:
