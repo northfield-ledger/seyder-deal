@@ -576,7 +576,7 @@ export async function procSearch(f: ProcFilters): Promise<{ rows: ProcRow[]; tot
   const rows = await db<ProcRow[]>`
     select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin, country
     from bodacc_proc where ${where}
-    order by (kind in ('lj', 'bk')), (staff in ${db(STAFF_10)}) desc, pub_date desc nulls last, siren limit ${PROC_PAGE} offset ${offset}`;
+    order by (kind in ('lj', 'bk')), (country <> 'FR'), coalesce(staff in ${db(STAFF_10)}, false) desc, pub_date desc nulls last, siren limit ${PROC_PAGE} offset ${offset}`;
   const [{ n }] = await db<{ n: number }[]>`select count(*)::int as n from bodacc_proc where ${where}`;
   return { rows, total: Number(n) };
 }
