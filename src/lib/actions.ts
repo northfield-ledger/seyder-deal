@@ -1,0 +1,155 @@
+'use server';
+
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { href, isLocale, Locale } from './i18n';
+import { isCountry, isSector } from './taxonomy';
+import { createDirectListing, createInquiry, createLead, getListing, MAX_PRICE_EUR, setStatus } from './store';
+import { valuate } from './valuation';
+import { sendMail } from './mail';
+
+const str = (fd: FormData, k: string, max = 5000) => String(fd.get(k) || '').trim().slice(0, max);
+const int = (fd: FormData, k: string) => {
+  const v = String(fd.get(k) || '').replace(/[^\d]/g, '');
+  return v ? Math.min(parseInt(v, 10), 2_000_000_000) : null;
+};
+const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+
+export async function submitListing(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const back = href(locale, 'sell');
+  if (str(fd, 'website')) redirect(`${back}?sent=1`); // pot de miel anti-robots
+
+  const l = {
+    title: str(fd, 'title', 160),
+    summary: str(fd, 'summary', 300),
+    description: str(fd, 'description', 8000),
+    lang: locale,
+    country: str(fd, 'country', 2),
+    region: str(fd, 'region', 120) || null,
+    sector: str(fd, 'sector', 40),
+    price_eur: int(fd, 'price_eur'),
+    revenue_eur: int(fd, 'revenue_eur'),
+    ebitda_eur: int(fd, 'ebitda_eur'),
+    employees: int(fd, 'employees'),
+    founded: int(fd, 'founded'),
+    reason: str(fd, 'reason', 200) || null,
+    contact_name: str(fd, 'contact_name', 120),
+    contact_email: str(fd, 'contact_email', 200),
+  };
+  const ok =
+    l.title.length >= 10 &&
+    l.summary.length >= 20 &&
+    isCountry(l.country) &&
+    isSector(l.sector) &&
+    isEmail(l.contact_email) &&
+    l.contact_name.length > 1 &&
+    fd.get('consent') === 'on' &&
+    (l.price_eur == null || l.price_eur <= MAX_PRICE_EUR);
+  if (!ok) redirect(`${back}?error=1`);
+
+  await createDirectListing(l);
+  if (process.env.ADMIN_EMAIL) await sendMail(process.env.ADMIN_EMAIL, `Nouvelle annonce à modérer : ${l.title}`, `${l.summary}\n\n${l.contact_name} <${l.contact_email}>`);
+  redirect(`${back}?sent=1`);
+}
+
+export async function submitInquiry(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const slug = str(fd, 'slug', 120);
+  const back = href(locale, 'listings', slug);
+  const name = str(fd, 'name', 120);
+  const email = str(fd, 'email', 200);
+  const message = str(fd, 'message', 4000);
+  const listing = await getListing(slug);
+  if (str(fd, 'website') || !listing || listing.origin !== 'direct') redirect(back);
+  if (!isEmail(email) || name.length < 2 || message.length < 10) redirect(`${back}?error=1#contact`);
+
+  const sellerEmail = await createInquiry(listing!.id, name, email, message);
+  if (sellerEmail) {
+    await sendMail(sellerEmail, `Seyder Deal : ${listing!.title}`, `${name} <${email}>\n\n${message}`, email);
+  }
+  redirect(`${back}?sent=1#contact`);
+}
+
+// --- Modération ---
+
+const hash = (s: string) => createHash('sha256').update(s).digest();
+
+export async function isAdmin(): Promise<boolean> {
+  const token = process.env.ADMIN_TOKEN;
+  const c = (await cookies()).get('sd_admin')?.value;
+  if (!token || !c) return false;
+  // Le cookie contient l'empreinte du jeton, jamais le jeton lui-même.
+  return c.length === 64 && timingSafeEqual(Buffer.from(c), Buffer.from(hash(token).toString('hex')));
+}
+
+export async function adminLogin(fd: FormData): Promise<void> {
+  const token = process.env.ADMIN_TOKEN;
+  const given = str(fd, 'token', 200);
+  if (token && timingSafeEqual(hash(given), hash(token))) {
+    (await cookies()).set('sd_admin', hash(token).toString('hex'), { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', maxAge: 60 * 60 * 8, path: '/' });
+  }
+  redirect('/fr/admin');
+}
+
+export async function moderate(fd: FormData): Promise<void> {
+  if (!(await isAdmin())) redirect('/fr/admin');
+  const id = int(fd, 'id');
+  const status = str(fd, 'status', 20);
+  if (id && (status === 'published' || status === 'rejected')) {
+    await setStatus(id, status);
+    revalidatePath('/', 'layout');
+  }
+  redirect('/fr/admin');
+}
+
+// --- Simulateur de valorisation (résultat contre e-mail) ---
+
+export async function submitValuation(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const back = href(locale, 'valuation');
+  if (str(fd, 'website')) redirect(back);
+  const sector = str(fd, 'sector', 40);
+  const ebitda = int(fd, 'ebitda');
+  const revenue = int(fd, 'revenue');
+  const netDebt = int(fd, 'net_debt') ?? 0;
+  const email = str(fd, 'email', 200);
+  const name = str(fd, 'name', 120);
+  if (!isSector(sector) || !ebitda || ebitda < 1000 || !isEmail(email) || fd.get('consent') !== 'on') redirect(`${back}?error=1`);
+  const input = {
+    sector: sector as Parameters<typeof valuate>[0]['sector'],
+    ebitda: ebitda!,
+    netDebt,
+    ownerDependent: fd.get('owner') === 'on',
+    concentrated: fd.get('concentrated') === 'on',
+    recurring: fd.get('recurring') === 'on',
+    growing: fd.get('growing') === 'on',
+  };
+  const r = valuate(input);
+  await createLead('valuation', email, name || null, locale, { ...input, revenue, country: str(fd, 'country', 2), wantsContact: fd.get('contact_me') === 'on', result: r });
+  if (process.env.ADMIN_EMAIL) await sendMail(process.env.ADMIN_EMAIL, `Simulateur : ${email}`, JSON.stringify({ ...input, revenue, r }, null, 1));
+  const q = new URLSearchParams({ ml: String(r.mLow), mh: String(r.mHigh), el: String(r.evLow), eh: String(r.evHigh), ql: String(r.eqLow), qh: String(r.eqHigh), d: String(netDebt) });
+  redirect(`${back}?${q.toString()}#result`);
+}
+
+// --- Dossiers confidentiels 5 à 50 M€ (cédant ou acquéreur) ---
+
+export async function submitConfidential(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const back = href(locale, 'confidential');
+  if (str(fd, 'website')) redirect(back);
+  const side = str(fd, 'side', 10) === 'buyer' ? 'buyer' : 'seller';
+  const email = str(fd, 'email', 200);
+  const name = str(fd, 'name', 120);
+  const message = str(fd, 'message', 4000);
+  if (!isEmail(email) || name.length < 2 || message.length < 10 || fd.get('consent') !== 'on') redirect(`${back}?error=1#${side}`);
+  await createLead(`confidential_${side}`, email, name, locale, { company: str(fd, 'company', 160), phone: str(fd, 'phone', 40), size: str(fd, 'size', 40), message });
+  if (process.env.ADMIN_EMAIL) await sendMail(process.env.ADMIN_EMAIL, `Dossier confidentiel (${side}) : ${name}`, `${email}\n\n${message}`, email);
+  redirect(`${back}?sent=1#${side}`);
+}

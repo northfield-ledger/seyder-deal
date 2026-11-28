@@ -1,0 +1,58 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { href, isLocale, localeNames, locales, SITE_URL } from '@/lib/i18n';
+import { t } from '@/lib/dict';
+import { t2 } from '@/lib/dict2';
+import { DEMO_MODE } from '@/lib/store';
+import '../globals.css';
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'Seyder Deal', template: '%s | Seyder Deal' },
+  openGraph: { siteName: 'Seyder Deal', type: 'website' },
+};
+
+export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const d = t(locale);
+  const d2 = t2(locale);
+  return (
+    <html lang={locale}>
+      <body>
+        {DEMO_MODE && <div className="demo">{d.demoBanner}</div>}
+        <header className="site-header">
+          <div className="wrap bar">
+            <Link className="logo" href={href(locale)}>Seyder <span>Deal</span></Link>
+            <nav aria-label="Main">
+              <Link href={href(locale, 'listings')}>{d.nav.browse}</Link>
+              <Link href={href(locale, 'valuation')}>{d2.navValuation}</Link>
+              <Link href={href(locale, 'confidential')}>{d2.navConfidential}</Link>
+              <Link href={href(locale, 'blog')}>{d.nav.blog}</Link>
+              <Link className="btn small" href={href(locale, 'sell')}>{d.nav.sell}</Link>
+            </nav>
+          </div>
+        </header>
+        <main>{children}</main>
+        <footer className="site-footer">
+          <div className="wrap foot">
+            <p>{d.footer}</p>
+            <p>
+              <Link href={href(locale, 'sources')}>{d.nav.platforms}</Link> · <Link href={href(locale, 'legal')}>{d.legalTitle}</Link>
+            </p>
+            <p className="langs">
+              {locales.map((l) => (
+                <Link key={l} href={href(l)} hrefLang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>{localeNames[l]}</Link>
+              ))}
+            </p>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

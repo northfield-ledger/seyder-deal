@@ -1,0 +1,49 @@
+import type { Metadata } from 'next';
+import { adminLogin, isAdmin, moderate } from '@/lib/actions';
+import { DEMO_MODE, pendingListings, recentLeads } from '@/lib/store';
+import { formatEur } from '@/lib/i18n';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Modération', robots: { index: false, follow: false } };
+
+export default async function Admin() {
+  if (!(await isAdmin())) {
+    return (
+      <div className="wrap section narrow">
+        <h1>Modération</h1>
+        <form className="form" action={adminLogin}>
+          <label>Jeton administrateur<input name="token" type="password" required autoComplete="off" /></label>
+          <button className="btn" type="submit">Entrer</button>
+        </form>
+      </div>
+    );
+  }
+  const [items, leads] = await Promise.all([pendingListings(), recentLeads()]);
+  return (
+    <div className="wrap section">
+      <h1>Annonces en attente ({items.length})</h1>
+      {DEMO_MODE && <p className="err">Aucune base de données configurée (DATABASE_URL).</p>}
+      {items.map((l) => (
+        <article key={l.id} className="card">
+          <div className="card-meta"><span>{l.country} {l.region} / {l.sector} / {l.lang}</span><span>{formatEur(l.price_eur, 'fr') || 'prix non indiqué'}</span></div>
+          <h3>{l.title}</h3>
+          <p>{l.summary}</p>
+          {l.description && <p className="muted">{l.description}</p>}
+          <p className="small">{l.contact_name} · {l.contact_email}</p>
+          <div className="cta-row">
+            <form action={moderate}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="status" value="published" /><button className="btn small">Publier</button></form>
+            <form action={moderate}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="status" value="rejected" /><button className="btn small ghost">Refuser</button></form>
+          </div>
+        </article>
+      ))}
+      <h2 style={{ marginTop: 40 }}>Contacts reçus ({leads.length})</h2>
+      {leads.map((l) => (
+        <article key={l.id} className="card">
+          <div className="card-meta"><span>{l.kind} / {l.locale}</span><span>{new Date(l.created_at).toLocaleString('fr-FR')}</span></div>
+          <h3>{l.name || '(sans nom)'} · {l.email}</h3>
+          <p className="small">{JSON.stringify(l.payload)}</p>
+        </article>
+      ))}
+    </div>
+  );
+}

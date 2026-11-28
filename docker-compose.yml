@@ -1,0 +1,69 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sd
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: sd
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sd -d sd"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Aucun port publié : la base n'est joignable que par le conteneur web.
+
+  web:
+    # Le site arrive déjà compilé depuis GitHub (dist/site.tgz). Le conteneur se relance seul
+    # quand dist/version change : pousser sur main suffit à mettre le site à jour.
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - webmodules:/app/node_modules
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        R=https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/dist
+        V=$$(wget -qO- $$R/version)
+        wget -qO /tmp/site.tgz $$R/site.tgz
+        tar xzf /tmp/site.tgz -C /app
+        npm install --omit=dev --no-audit --no-fund
+        (while sleep 300; do N=$$(wget -qO- $$R/version || echo $$V); [ "$$N" = "$$V" ] || kill 1; done) &
+        exec npm start
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://sd:${DB_PASSWORD}@db:5432/sd
+      DATABASE_SSL: disable
+      NEXT_PUBLIC_SITE_URL: https://${SITE_HOST:?}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?}
+      INGEST_TOKEN: ${INGEST_TOKEN:?}
+      NOINDEX: ${NOINDEX:-1}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    expose:
+      - "3000"
+    labels:
+      # Le Traefik déjà présent sur le VPS (réseau hôte, résolveur letsencrypt) route et gère le HTTPS.
+      - traefik.enable=true
+      - traefik.http.routers.seyder-deal.rule=${TRAEFIK_RULE:?}
+      - traefik.http.routers.seyder-deal.entrypoints=websecure
+      - traefik.http.routers.seyder-deal.tls.certresolver=letsencrypt
+      - traefik.http.services.seyder-deal.loadbalancer.server.port=3000
+      - traefik.http.routers.seyder-deal.middlewares=seyder-deal-sec
+      - traefik.http.middlewares.seyder-deal-sec.headers.stsSeconds=31536000
+      - traefik.http.middlewares.seyder-deal-sec.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.seyder-deal-sec.headers.frameDeny=true
+      - traefik.http.middlewares.seyder-deal-sec.headers.referrerPolicy=strict-origin-when-cross-origin
+
+volumes:
+  dbdata:
+  webmodules:

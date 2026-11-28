@@ -1,0 +1,65 @@
+{
+  "listings": {
+    "fr": "annonces",
+    "en": "businesses-for-sale",
+    "de": "unternehmen-kaufen",
+    "es": "empresas-en-venta",
+    "it": "aziende-in-vendita"
+  },
+  "sell": {
+    "fr": "vendre",
+    "en": "sell",
+    "de": "verkaufen",
+    "es": "vender",
+    "it": "vendere"
+  },
+  "countries": {
+    "fr": "pays",
+    "en": "countries",
+    "de": "laender",
+    "es": "paises",
+    "it": "paesi"
+  },
+  "sectors": {
+    "fr": "secteurs",
+    "en": "sectors",
+    "de": "branchen",
+    "es": "sectores",
+    "it": "settori"
+  },
+  "sources": {
+    "fr": "plateformes",
+    "en": "platforms",
+    "de": "plattformen",
+    "es": "plataformas",
+    "it": "piattaforme"
+  },
+  "blog": {
+    "fr": "blog",
+    "en": "blog",
+    "de": "blog",
+    "es": "blog",
+    "it": "blog"
+  },
+  "legal": {
+    "fr": "mentions-legales",
+    "en": "legal",
+    "de": "impressum",
+    "es": "aviso-legal",
+    "it": "note-legali"
+  },
+  "valuation": {
+    "fr": "valorisation-entreprise",
+    "en": "business-valuation",
+    "de": "unternehmensbewertung",
+    "es": "valoracion-empresa",
+    "it": "valutazione-azienda"
+  },
+  "confidential": {
+    "fr": "dossiers-confidentiels",
+    "en": "confidential-deals",
+    "de": "vertrauliche-mandate",
+    "es": "operaciones-confidenciales",
+    "it": "operazioni-riservate"
+  }
+}
