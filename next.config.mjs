@@ -15,6 +15,7 @@ for (const [internal, byLocale] of Object.entries(segments)) {
 
 /** @type {import('next').NextConfig} */
 export default {
+  output: 'standalone',
   poweredByHeader: false,
   async rewrites() {
     return rewrites;

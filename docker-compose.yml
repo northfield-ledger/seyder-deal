@@ -22,24 +22,20 @@ services:
     image: node:22-alpine
     restart: unless-stopped
     working_dir: /app
-    volumes:
-      - webmodules:/app/node_modules
     command:
       - sh
       - -c
       - |
         set -e
-        R=https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/dist
-        V=$$(wget -qO- $$R/version)
-        wget -qO /tmp/site.tgz $$R/site.tgz
+        node -e "fetch(process.env.SITE_DIST+'/site.tgz?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>require('fs').writeFileSync('/tmp/site.tgz',Buffer.from(b))).catch(e=>{console.error(e);process.exit(1)})"
+        rm -rf /app/* /app/.next
         tar xzf /tmp/site.tgz -C /app
-        npm install --omit=dev --no-audit --no-fund
-        (while sleep 300; do N=$$(wget -qO- $$R/version || echo $$V); [ "$$N" = "$$V" ] || kill 1; done) &
-        exec npm start
+        exec node run.mjs
     depends_on:
       db:
         condition: service_healthy
     environment:
+      SITE_DIST: https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/dist
       DATABASE_URL: postgres://sd:${DB_PASSWORD}@db:5432/sd
       DATABASE_SSL: disable
       NEXT_PUBLIC_SITE_URL: https://${SITE_HOST:?}
@@ -66,4 +62,3 @@ services:
 
 volumes:
   dbdata:
-  webmodules:
