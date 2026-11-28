@@ -234,7 +234,9 @@ async function tick(): Promise<void> {
       turn++;
     }
     key = 'enrich';
-    await enrichProc(25);
+    await enrichProc(40);
+    key = 'alerts';
+    await runAlerts();
     await kvSet('bodacc_last_error', '');
   } catch (e) {
     retryAfter = Date.now() + 15 * 60 * 1000;
@@ -461,10 +463,27 @@ export function sectorFromNaf(naf: string | null): Sector {
   return 'other';
 }
 
-/** Complète secteur et effectif par l'API Recherche d'entreprises (État, données Sirene) et écarte les entreprises individuelles. */
+export type Fin = { y: number; ca: number | null; rn: number | null };
+
+/** Comptes publiés renvoyés par l'API Recherche d'entreprises : { "2024": { ca, resultat_net } }. Trois derniers exercices. */
+export function parseFin(v: unknown): Fin[] {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return [];
+  const out: Fin[] = [];
+  for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+    if (!/^(19|20)\d{2}$/.test(k) || !val || typeof val !== 'object') continue;
+    const o = val as Record<string, unknown>;
+    const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x) : null);
+    const ca = n(o.ca);
+    const rn = n(o.resultat_net);
+    if (ca != null || rn != null) out.push({ y: Number(k), ca, rn });
+  }
+  return out.sort((x, y) => y.y - x.y).slice(0, 3);
+}
+
+/** Complète secteur, effectif et comptes publiés par l'API Recherche d'entreprises (État, données Sirene et Inpi) et écarte les entreprises individuelles. */
 export async function enrichProc(max: number): Promise<number> {
   if (!db) return 0;
-  const todo = await db<{ siren: string }[]>`select siren from bodacc_proc where not enriched order by pub_date desc limit ${max}`;
+  const todo = await db<{ siren: string }[]>`select siren from bodacc_proc where v < 2 order by pub_date desc limit ${max}`;
   let n = 0;
   for (const { siren } of todo) {
     const res = await fetch(`${SIRENE_API}?${new URLSearchParams({ q: siren, per_page: '1' })}`, {
@@ -477,12 +496,13 @@ export async function enrichProc(max: number): Promise<number> {
     const body = (await res.json()) as { results?: Record<string, unknown>[] };
     const e = (body.results || []).find((x) => String(x.siren) === siren);
     if (!e) {
-      await db`update bodacc_proc set enriched = true where siren = ${siren}`;
+      await db`update bodacc_proc set enriched = true, v = 2 where siren = ${siren}`;
     } else if (String(e.nature_juridique ?? '').startsWith('1')) {
       await db`delete from bodacc_proc where siren = ${siren}`; // entreprise individuelle : jamais affichée
     } else {
       const naf = str(e.activite_principale);
-      await db`update bodacc_proc set enriched = true, naf = ${naf}, sector = ${sectorFromNaf(naf)}, staff = ${str(e.tranche_effectif_salarie)} where siren = ${siren}`;
+      const fin = parseFin(e.finances);
+      await db`update bodacc_proc set enriched = true, v = 2, naf = ${naf}, sector = ${sectorFromNaf(naf)}, staff = ${str(e.tranche_effectif_salarie)}, fin = ${fin.length ? db.json(fin as never) : null} where siren = ${siren}`;
     }
     n++;
     await new Promise((r) => setTimeout(r, 160));
@@ -491,7 +511,7 @@ export async function enrichProc(max: number): Promise<number> {
   return n;
 }
 
-export type ProcRow = { siren: string; pub_date: string; kind: ProcKind; nature: string | null; name: string; dept: string | null; dept_name: string | null; city: string | null; tribunal: string | null; sector: string; naf: string | null; staff: string | null; url: string | null };
+export type ProcRow = { siren: string; pub_date: string; kind: ProcKind; nature: string | null; name: string; dept: string | null; dept_name: string | null; city: string | null; tribunal: string | null; sector: string; naf: string | null; staff: string | null; url: string | null; fin: Fin[] | null };
 export type ProcOverview = { total: number; byKind: Record<string, number>; depts: { k: string; name: string | null; n: number }[]; recent: ProcRow[]; last: string | null };
 
 // Une fiche n'est affichée qu'après vérification au registre (personne morale confirmée).
@@ -502,7 +522,7 @@ export function procOverview(): Promise<ProcOverview> {
     const kinds = await sql<{ kind: string; n: number }[]>`select kind, count(*)::int as n from bodacc_proc where enriched group by 1`;
     const depts = await sql<{ k: string; name: string | null; n: number }[]>`select dept as k, max(dept_name) as name, count(*)::int as n from bodacc_proc where enriched and dept is not null group by 1 order by dept`;
     const recent = await sql<ProcRow[]>`
-      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url
+      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin
       from bodacc_proc where enriched and kind in ('rj', 'sv') order by (staff in ('11','12','21','22','31','32','41','42','51','52','53')) desc, pub_date desc limit 60`;
     const [l] = await sql<{ last: string | null }[]>`select max(pub_date)::text as last from bodacc_proc where enriched`;
     const byKind: Record<string, number> = {};
@@ -516,8 +536,84 @@ export function procDept(code: string): Promise<{ code: string; name: string | n
   const sql = db;
   return cached(`procdept:${code}`, async () => {
     const rows = await sql<ProcRow[]>`
-      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url
+      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin
       from bodacc_proc where enriched and dept = ${code} order by (kind = 'lj'), pub_date desc limit 300`;
     return rows.length ? { code, name: rows[0].dept_name, rows } : null;
   });
+}
+
+// --- Recherche filtrée ---
+
+export const STAFF_10 = ['11', '12', '21', '22', '31', '32', '41', '42', '51', '52', '53'];
+export const STAFF_50 = ['21', '22', '31', '32', '41', '42', '51', '52', '53'];
+export type ProcFilters = { sector?: string; dept?: string; kind?: string; staff?: string; withAccounts?: boolean; page?: number };
+export const PROC_PAGE = 50;
+
+export async function procSearch(f: ProcFilters): Promise<{ rows: ProcRow[]; total: number }> {
+  if (!db) return { rows: [], total: 0 };
+  const conds = [db`enriched`];
+  if (f.sector) conds.push(db`sector = ${f.sector}`);
+  if (f.dept && /^[0-9A-Z]{2,3}$/.test(f.dept)) conds.push(db`dept = ${f.dept}`);
+  if (f.kind === 'rj' || f.kind === 'sv' || f.kind === 'lj') conds.push(db`kind = ${f.kind}`);
+  if (f.staff === '10') conds.push(db`staff in ${db(STAFF_10)}`);
+  if (f.staff === '50') conds.push(db`staff in ${db(STAFF_50)}`);
+  if (f.withAccounts) conds.push(db`fin is not null`);
+  const where = conds.reduce((a, c) => db!`${a} and ${c}`);
+  const offset = Math.max(0, (f.page ?? 1) - 1) * PROC_PAGE;
+  const rows = await db<ProcRow[]>`
+    select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin
+    from bodacc_proc where ${where}
+    order by (kind = 'lj'), (staff in ${db(STAFF_10)}) desc, pub_date desc, siren limit ${PROC_PAGE} offset ${offset}`;
+  const [{ n }] = await db<{ n: number }[]>`select count(*)::int as n from bodacc_proc where ${where}`;
+  return { rows, total: Number(n) };
+}
+
+// --- Alertes e-mail par secteur et département ---
+
+export async function createAlert(email: string, sector: string | null, dept: string | null, locale: string, token: string): Promise<string> {
+  if (!db) return token;
+  const rows = await db<{ token: string }[]>`
+    insert into proc_alerts (email, sector, dept, locale, token) values (${email}, ${sector}, ${dept}, ${locale}, ${token})
+    on conflict (email, coalesce(sector, ''), coalesce(dept, '')) do update set locale = excluded.locale
+    returning token`;
+  return rows[0]?.token || token;
+}
+
+export async function confirmAlert(token: string): Promise<string | null> {
+  if (!db) return null;
+  const rows = await db<{ locale: string }[]>`update proc_alerts set confirmed = true, last_sent = now() where token = ${token} returning locale`;
+  return rows[0]?.locale ?? null;
+}
+
+export async function removeAlert(token: string): Promise<string | null> {
+  if (!db) return null;
+  const rows = await db<{ locale: string }[]>`delete from proc_alerts where token = ${token} returning locale`;
+  return rows[0]?.locale ?? null;
+}
+
+/** Une fois par jour : envoie à chaque abonné confirmé les sociétés entrées depuis son dernier envoi. */
+export async function runAlerts(): Promise<number> {
+  if (!db || !process.env.RESEND_API_KEY) return 0;
+  const today = iso(new Date());
+  if ((await kvGet('alerts_last_run')) === today || new Date().getUTCHours() < 6) return 0;
+  await kvSet('alerts_last_run', today);
+  const { sendMail } = await import('./mail');
+  const { alertDigest } = await import('./dict5');
+  const subs = await db<{ id: number; email: string; sector: string | null; dept: string | null; locale: string; token: string; last_sent: Date }[]>`
+    select id, email, sector, dept, locale, token, last_sent from proc_alerts where confirmed order by id limit 5000`;
+  let sent = 0;
+  for (const s of subs) {
+    const rows = await db<ProcRow[]>`
+      select siren, pub_date::text as pub_date, kind, nature, name, dept, dept_name, city, tribunal, sector, naf, staff, url, fin
+      from bodacc_proc
+      where enriched and created_at > ${s.last_sent} and pub_date >= current_date - 14
+        and (${s.sector}::text is null or sector = ${s.sector}) and (${s.dept}::text is null or dept = ${s.dept})
+      order by (kind = 'lj'), pub_date desc limit 40`;
+    if (!rows.length) continue;
+    const m = alertDigest(s.locale, rows, s.token);
+    await sendMail(s.email, m.subject, m.text);
+    await db`update proc_alerts set last_sent = now() where id = ${s.id}`;
+    sent++;
+  }
+  return sent;
 }

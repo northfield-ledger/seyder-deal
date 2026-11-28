@@ -8,6 +8,10 @@ import { href, isLocale, Locale } from './i18n';
 import { isCountry, isSector } from './taxonomy';
 import { createBulkListings, createDirectListing, createInquiry, createLead, getListing, MAX_PRICE_EUR, setStatus, setStatusByContact } from './store';
 import { parseListingsCsv } from './csv';
+import { createAlert } from './bodacc';
+import { t5 } from './dict5';
+import { randomBytes } from 'node:crypto';
+import { SITE_URL } from './i18n';
 import { valuate } from './valuation';
 import { sendMail } from './mail';
 
@@ -187,4 +191,21 @@ export async function submitConfidential(fd: FormData): Promise<void> {
   await createLead(`confidential_${side}`, email, name, locale, { company: str(fd, 'company', 160), phone: str(fd, 'phone', 40), size: str(fd, 'size', 40), message });
   if (process.env.ADMIN_EMAIL) await sendMail(process.env.ADMIN_EMAIL, `Dossier confidentiel (${side}) : ${name}`, `${email}\n\n${message}`, email);
   redirect(`${back}?sent=1#${side}`);
+}
+
+// --- Alerte e-mail sur les sociétés en procédure (double consentement) ---
+
+export async function subscribeAlert(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const back = href(locale, 'distressed');
+  if (str(fd, 'website')) redirect(`${back}?alert=pending#alert`);
+  const email = str(fd, 'email', 200).toLowerCase();
+  const sector = str(fd, 'sector', 40);
+  const dept = str(fd, 'dept', 3).toUpperCase();
+  if (!isEmail(email) || fd.get('consent') !== 'on' || (sector && !isSector(sector)) || (dept && !/^[0-9A-Z]{2,3}$/.test(dept))) redirect(`${back}?alert=error#alert`);
+  const token = await createAlert(email, sector || null, dept || null, locale, randomBytes(24).toString('hex'));
+  const d = t5(locale).alert;
+  await sendMail(email, d.confirmSubject, `${d.confirmBody}\n\n${SITE_URL}/api/alerts?c=${token}\n\n${d.unsub} ${SITE_URL}/api/alerts?u=${token}`);
+  redirect(`${back}?alert=pending#alert`);
 }

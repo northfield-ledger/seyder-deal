@@ -96,4 +96,24 @@ create table if not exists bodacc_proc_closed (
   closed_date date not null
 );
 
+-- Comptes publiés (CA, résultat net) et version d'enrichissement des sociétés en procédure.
+alter table bodacc_proc add column if not exists fin jsonb;
+alter table bodacc_proc add column if not exists v integer not null default 0;
+create index if not exists bodacc_proc_v_idx on bodacc_proc (v) where v < 2;
+create index if not exists bodacc_proc_sector_idx on bodacc_proc (sector, pub_date desc);
+
+-- Alertes e-mail gratuites par secteur et département (double consentement).
+create table if not exists proc_alerts (
+  id         bigserial primary key,
+  email      text not null,
+  sector     text,
+  dept       text,
+  locale     text not null,
+  token      text unique not null,
+  confirmed  boolean not null default false,
+  last_sent  timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists proc_alerts_uniq on proc_alerts (email, coalesce(sector, ''), coalesce(dept, ''));
+
 `;
