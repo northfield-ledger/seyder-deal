@@ -484,7 +484,6 @@ NGINX = r"""server {
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
-    location = /index.html { return 301 /; }
     location / { try_files $uri $uri/ =404; add_header Cache-Control "public, max-age=300"; }
     error_page 404 /404.html;
 }
