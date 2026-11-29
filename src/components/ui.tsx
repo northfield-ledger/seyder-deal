@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { KINDS, kindLabel, kindName } from '@/lib/kinds';
 import { formatEur, href, Locale } from '@/lib/i18n';
 import { t } from '@/lib/dict';
 import { countriesSorted, countryName, SECTOR_KEYS, sectorName } from '@/lib/taxonomy';
@@ -30,6 +31,7 @@ export function ListingCard({ l, locale }: { l: Listing; locale: Locale }) {
       <div className="card-meta">
         <span>{countryName(l.country, locale)}{l.region ? `, ${l.region}` : ''}</span>
         <span className="pill">{sectorName(l.sector, locale)}</span>
+        {l.kind && l.kind !== 'sale' && <span className="pill kind">{kindName(l.kind, locale)}</span>}
       </div>
       <h3>
         <Link href={href(locale, 'listings', l.slug)} lang={l.lang}>{l.title}</Link>
@@ -58,7 +60,7 @@ export function ListingGrid({ items, locale }: { items: Listing[]; locale: Local
 
 const PRICES = [250_000, 500_000, 1_000_000, 2_000_000, 5_000_000];
 
-export function SearchForm({ locale, values = {}, compact = false }: { locale: Locale; values?: { q?: string; country?: string; sector?: string; max?: string }; compact?: boolean }) {
+export function SearchForm({ locale, values = {}, compact = false }: { locale: Locale; values?: { q?: string; country?: string; sector?: string; max?: string; kind?: string }; compact?: boolean }) {
   const d = t(locale);
   return (
     <form className={compact ? 'search compact' : 'search'} action={href(locale, 'listings')} method="get" role="search">
@@ -70,6 +72,10 @@ export function SearchForm({ locale, values = {}, compact = false }: { locale: L
       <select name="sector" defaultValue={values.sector || ''} aria-label={d.filters.sector}>
         <option value="">{d.filters.sector} : {d.filters.all}</option>
         {SECTOR_KEYS.map((s) => <option key={s} value={s}>{sectorName(s, locale)}</option>)}
+      </select>
+      <select name="kind" defaultValue={values.kind || ''} aria-label={kindLabel(locale)}>
+        <option value="">{kindLabel(locale)} : {d.filters.all}</option>
+        {KINDS.map((k) => <option key={k} value={k}>{kindName(k, locale)}</option>)}
       </select>
       <select name="max" defaultValue={values.max || ''} aria-label={d.filters.maxPrice}>
         <option value="">{d.filters.maxPrice} : {d.filters.anyPrice}</option>

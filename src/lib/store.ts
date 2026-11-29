@@ -24,13 +24,14 @@ export type Listing = {
   employees: number | null;
   founded: number | null;
   reason: string | null;
+  kind?: string | null;
   contact_name?: string | null;
   contact_email?: string | null;
   status: 'pending' | 'published' | 'rejected' | 'sold';
   created_at: string | Date;
 };
 
-export type Filters = { q?: string; country?: string; sector?: string; maxPrice?: number; limit?: number; offset?: number };
+export type Filters = { q?: string; country?: string; sector?: string; kind?: string; maxPrice?: number; limit?: number; offset?: number };
 
 const url = process.env.DATABASE_URL;
 const sql = url ? postgres(url, { max: 5, prepare: false, ssl: process.env.DATABASE_SSL === 'disable' || /localhost|127\.0\.0\.1/.test(url) ? false : 'require' }) : null;
@@ -47,7 +48,7 @@ export const NO_INDEX = DEMO_MODE || process.env.NOINDEX === '1';
 const PUBLIC = [
   'id', 'slug', 'origin', 'source_id', 'external_id', 'source_url', 'title', 'summary', 'description', 'lang',
   'country', 'region', 'sector', 'price_eur', 'revenue_eur', 'ebitda_eur', 'employees', 'founded', 'reason',
-  'status', 'created_at',
+  'kind', 'status', 'created_at',
 ];
 
 function demoFilter(f: Filters): Listing[] {
@@ -56,6 +57,7 @@ function demoFilter(f: Filters): Listing[] {
     (l) =>
       (!f.country || l.country === f.country) &&
       (!f.sector || l.sector === f.sector) &&
+      (!f.kind || (l.kind || 'sale') === f.kind) &&
       (!f.maxPrice || (l.price_eur != null && l.price_eur <= f.maxPrice)) &&
       (!q || `${l.title} ${l.summary} ${l.region}`.toLowerCase().includes(q)),
   );
@@ -71,6 +73,7 @@ export async function searchListings(f: Filters = {}): Promise<{ items: Listing[
   const conds = [sql`status = 'published'`];
   if (f.country) conds.push(sql`country = ${f.country}`);
   if (f.sector) conds.push(sql`sector = ${f.sector}`);
+  if (f.kind) conds.push(sql`kind = ${f.kind}`);
   if (f.maxPrice) conds.push(sql`price_eur <= ${f.maxPrice}`);
   if (f.q) {
     const like = `%${f.q.replace(/[%_]/g, '')}%`;
@@ -122,6 +125,7 @@ export type NewListing = {
   employees: number | null;
   founded: number | null;
   reason: string | null;
+  kind?: string;
   contact_name: string;
   contact_email: string;
 };

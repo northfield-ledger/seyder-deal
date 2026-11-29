@@ -124,3 +124,6 @@ create unique index if not exists proc_alerts_uniq on proc_alerts (email, coales
 alter table bodacc_proc add column if not exists country text not null default 'FR';
 alter table bodacc_proc alter column pub_date drop not null;
 create index if not exists bodacc_proc_country_idx on bodacc_proc (country);
+
+-- Nature de l'annonce : cession, recherche d'investisseurs ou de partenaire.
+alter table listings add column if not exists kind text not null default 'sale';

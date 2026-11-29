@@ -1,5 +1,6 @@
 'use server';
 
+import { isKind } from './kinds';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -42,6 +43,7 @@ export async function submitListing(fd: FormData): Promise<void> {
     employees: int(fd, 'employees'),
     founded: int(fd, 'founded'),
     reason: str(fd, 'reason', 200) || null,
+    kind: isKind(str(fd, 'kind', 20)) ? str(fd, 'kind', 20) : 'sale',
     contact_name: str(fd, 'contact_name', 120),
     contact_email: str(fd, 'contact_email', 200),
   };

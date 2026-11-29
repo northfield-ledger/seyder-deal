@@ -271,3 +271,5 @@ a { color: var(--ink); }
 .consent div { display: flex; gap: 8px; }
 .consent .ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
 @media (max-width: 600px) { .consent { left: 12px; right: 12px; max-width: none; } }
+
+.pill.kind { background: #e8ebff; color: #2b3bd6; }

@@ -4,11 +4,12 @@ import { alternates, href, Locale } from '@/lib/i18n';
 import { t } from '@/lib/dict';
 import { isCountry, isSector } from '@/lib/taxonomy';
 import { MAX_PRICE_EUR, searchListings } from '@/lib/store';
+import { isKind } from '@/lib/kinds';
 import { ListingGrid, SearchForm } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
 
-type SP = { q?: string; country?: string; sector?: string; max?: string; page?: string };
+type SP = { q?: string; country?: string; sector?: string; max?: string; kind?: string; page?: string };
 type P = { params: Promise<{ locale: Locale }>; searchParams: Promise<SP> };
 const PER_PAGE = 24;
 
@@ -16,7 +17,7 @@ export async function generateMetadata({ params, searchParams }: P): Promise<Met
   const { locale } = await params;
   const sp = await searchParams;
   const d = t(locale);
-  const filtered = !!(sp.q || sp.country || sp.sector || sp.max || sp.page);
+  const filtered = !!(sp.q || sp.country || sp.sector || sp.max || sp.kind || sp.page);
   return {
     title: d.nav.browse,
     description: d.metaDescription,
@@ -36,6 +37,7 @@ export default async function Listings({ params, searchParams }: P) {
     q: sp.q?.slice(0, 80),
     country: sp.country && isCountry(sp.country) ? sp.country : undefined,
     sector: sp.sector && isSector(sp.sector) ? sp.sector : undefined,
+    kind: sp.kind && isKind(sp.kind) ? sp.kind : undefined,
     maxPrice: max || undefined,
     limit: PER_PAGE,
     offset: (page - 1) * PER_PAGE,

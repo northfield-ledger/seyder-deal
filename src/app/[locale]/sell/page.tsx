@@ -4,6 +4,7 @@ import { t } from '@/lib/dict';
 import { countriesSorted, SECTOR_KEYS, sectorName } from '@/lib/taxonomy';
 import { submitListing } from '@/lib/actions';
 import { t4 } from '@/lib/dict4';
+import { KINDS, kindLabel, kindName } from '@/lib/kinds';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,11 @@ export default async function Sell({ params, searchParams }: P) {
           {sp.error && <p className="err" role="alert">{s.error}</p>}
           <input type="hidden" name="locale" value={locale} />
           <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden />
+          <label>{kindLabel(locale)}
+            <select name="kind" defaultValue="sale">
+              {KINDS.map((k) => <option key={k} value={k}>{kindName(k, locale)}</option>)}
+            </select>
+          </label>
           <label>{s.listingTitle}<input name="title" required minLength={10} maxLength={160} /><small>{s.titleHint}</small></label>
           <label>{s.summary}<textarea name="summary" required minLength={20} maxLength={300} rows={3} /></label>
           <label>{s.description}<textarea name="description" maxLength={8000} rows={8} /></label>
