@@ -1,9 +1,9 @@
 import { Locale, locales, slugify } from './i18n';
 
-/** Les 27 États membres de l'UE (codes ISO 3166-1 alpha-2). */
+/** Pays couverts : les 27 États membres de l'UE et le Royaume-Uni (codes ISO 3166-1 alpha-2). */
 export const EU_COUNTRIES = [
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE',
-  'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+  'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB',
 ] as const;
 export type Country = (typeof EU_COUNTRIES)[number];
 

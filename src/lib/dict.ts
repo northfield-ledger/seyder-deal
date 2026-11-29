@@ -3,10 +3,10 @@ import type { Locale } from './i18n';
 const fr = {
   tagline: 'Acheter et vendre une entreprise de moins de 5 M€ en Europe',
   metaDescription:
-    "Seyder Deal : annonces gratuites de cession d'entreprises de moins de 5 millions d'euros dans toute l'Union européenne. Dépôt gratuit, sans commission.",
+    "Seyder Deal : annonces gratuites de cession d'entreprises de moins de 5 millions d'euros dans toute l'Union européenne et au Royaume-Uni. Dépôt gratuit, sans commission.",
   nav: { browse: 'Entreprises à vendre', sell: 'Vendre', platforms: 'Plateformes', blog: 'Blog' },
   heroTitle: 'Le marché européen des petites entreprises à reprendre',
-  heroSub: "Annonces gratuites pour les cessions de moins de 5 M€, dans les 27 pays de l'Union européenne.",
+  heroSub: "Annonces gratuites pour les cessions de moins de 5 M€, dans les 27 pays de l'Union européenne et au Royaume-Uni.",
   searchPlaceholder: 'Activité, ville, mot-clé',
   search: 'Rechercher',
   sellCta: 'Déposer une annonce gratuite',
@@ -23,7 +23,7 @@ const fr = {
   faqTitle: 'Questions fréquentes',
   faq: [
     ['Le dépôt est-il vraiment gratuit ?', "Oui. Publier une annonce et contacter un vendeur sont gratuits, sans commission sur la vente."],
-    ['Quelles entreprises peuvent être publiées ?', "Toute entreprise, fonds de commerce ou activité situé dans l'Union européenne, avec un prix de vente inférieur à 5 millions d'euros."],
+    ['Quelles entreprises peuvent être publiées ?', "Toute entreprise, fonds de commerce ou activité situé dans l'Union européenne ou au Royaume-Uni, avec un prix de vente inférieur à 5 millions d'euros."],
     ["D'où viennent les annonces ?", "Des cédants et de leurs conseils, qui publient directement, et de plateformes partenaires qui nous transmettent leurs annonces. Dans ce cas un lien renvoie vers l'annonce d'origine."],
   ],
   filters: { country: 'Pays', sector: 'Secteur', maxPrice: 'Prix maximum', all: 'Tous', anyPrice: 'Sans limite' },
@@ -38,7 +38,7 @@ const fr = {
   contact: { title: 'Contacter le vendeur', name: 'Votre nom', email: 'Votre e-mail', message: 'Votre message', send: 'Envoyer', sent: 'Message transmis au vendeur.', privacy: 'Vos coordonnées sont transmises uniquement au vendeur.' },
   sell: {
     title: 'Vendre votre entreprise',
-    intro: "Publication gratuite, sans commission. Réservé aux entreprises de l'Union européenne dont le prix est inférieur à 5 M€.",
+    intro: "Publication gratuite, sans commission. Réservé aux entreprises de l'Union européenne et du Royaume-Uni dont le prix est inférieur à 5 M€.",
     listingTitle: "Titre de l'annonce",
     titleHint: 'Sans le nom de la société. Ex. : Menuiserie industrielle, 12 salariés, Grand Est',
     summary: 'Résumé (300 caractères max)',
@@ -72,10 +72,10 @@ type Dict = typeof fr;
 const en: Dict = {
   tagline: 'Buy and sell businesses under €5M across Europe',
   metaDescription:
-    'Seyder Deal: free listings of businesses for sale under €5 million across the European Union. Free to post, no commission.',
+    'Seyder Deal: free listings of businesses for sale under €5 million across the European Union and the United Kingdom. Free to post, no commission.',
   nav: { browse: 'Businesses for sale', sell: 'Sell', platforms: 'Platforms', blog: 'Blog' },
   heroTitle: 'The European marketplace for small business acquisitions',
-  heroSub: 'Free listings for sales under €5M, in all 27 EU countries.',
+  heroSub: 'Free listings for sales under €5M, in all 27 EU countries and the United Kingdom.',
   searchPlaceholder: 'Activity, city, keyword',
   search: 'Search',
   sellCta: 'Post a free listing',
@@ -92,7 +92,7 @@ const en: Dict = {
   faqTitle: 'Frequently asked questions',
   faq: [
     ['Is posting really free?', 'Yes. Posting a listing and contacting a seller are both free, with no commission on the sale.'],
-    ['Which businesses can be listed?', 'Any company, business or going concern located in the European Union with an asking price below €5 million.'],
+    ['Which businesses can be listed?', 'Any company, business or going concern located in the European Union or the United Kingdom with an asking price below €5 million.'],
     ['Where do listings come from?', 'From owners and their advisers, who post directly, and from partner platforms that send us their listings. In that case a link leads to the original listing.'],
   ],
   filters: { country: 'Country', sector: 'Sector', maxPrice: 'Maximum price', all: 'All', anyPrice: 'No limit' },
@@ -107,7 +107,7 @@ const en: Dict = {
   contact: { title: 'Contact the seller', name: 'Your name', email: 'Your email', message: 'Your message', send: 'Send', sent: 'Message forwarded to the seller.', privacy: 'Your details are shared with the seller only.' },
   sell: {
     title: 'Sell your business',
-    intro: 'Free to publish, no commission. For businesses in the European Union with an asking price below €5M.',
+    intro: 'Free to publish, no commission. For businesses in the European Union and the United Kingdom with an asking price below €5M.',
     listingTitle: 'Listing title',
     titleHint: 'Without the company name. E.g. Industrial joinery, 12 employees, Bavaria',
     summary: 'Summary (300 characters max)',
@@ -139,10 +139,10 @@ const en: Dict = {
 const de: Dict = {
   tagline: 'Unternehmen unter 5 Mio. € in Europa kaufen und verkaufen',
   metaDescription:
-    'Seyder Deal: kostenlose Inserate für Unternehmensverkäufe unter 5 Millionen Euro in der gesamten Europäischen Union. Kostenlos inserieren, keine Provision.',
+    'Seyder Deal: kostenlose Inserate für Unternehmensverkäufe unter 5 Millionen Euro in der gesamten Europäischen Union und im Vereinigten Königreich. Kostenlos inserieren, keine Provision.',
   nav: { browse: 'Unternehmen kaufen', sell: 'Verkaufen', platforms: 'Plattformen', blog: 'Blog' },
   heroTitle: 'Der europäische Marktplatz für kleine Unternehmen',
-  heroSub: 'Kostenlose Inserate für Verkäufe unter 5 Mio. €, in allen 27 EU-Ländern.',
+  heroSub: 'Kostenlose Inserate für Verkäufe unter 5 Mio. €, in allen 27 EU-Ländern und im Vereinigten Königreich.',
   searchPlaceholder: 'Tätigkeit, Stadt, Stichwort',
   search: 'Suchen',
   sellCta: 'Kostenlos inserieren',
@@ -159,7 +159,7 @@ const de: Dict = {
   faqTitle: 'Häufige Fragen',
   faq: [
     ['Ist das Inserieren wirklich kostenlos?', 'Ja. Inserieren und die Kontaktaufnahme mit Verkäufern sind kostenlos, ohne Provision auf den Verkauf.'],
-    ['Welche Unternehmen können inseriert werden?', 'Jedes Unternehmen oder Geschäft mit Sitz in der Europäischen Union und einem Kaufpreis unter 5 Millionen Euro.'],
+    ['Welche Unternehmen können inseriert werden?', 'Jedes Unternehmen oder Geschäft mit Sitz in der Europäischen Union oder im Vereinigten Königreich und einem Kaufpreis unter 5 Millionen Euro.'],
     ['Woher stammen die Inserate?', 'Von Inhabern und ihren Beratern, die direkt inserieren, sowie von Partnerplattformen, die uns ihre Inserate übermitteln. In diesem Fall führt ein Link zum Originalinserat.'],
   ],
   filters: { country: 'Land', sector: 'Branche', maxPrice: 'Höchstpreis', all: 'Alle', anyPrice: 'Ohne Grenze' },
@@ -174,7 +174,7 @@ const de: Dict = {
   contact: { title: 'Verkäufer kontaktieren', name: 'Ihr Name', email: 'Ihre E-Mail', message: 'Ihre Nachricht', send: 'Senden', sent: 'Nachricht an den Verkäufer weitergeleitet.', privacy: 'Ihre Daten werden nur an den Verkäufer weitergegeben.' },
   sell: {
     title: 'Ihr Unternehmen verkaufen',
-    intro: 'Kostenlose Veröffentlichung, keine Provision. Für Unternehmen in der Europäischen Union mit einem Kaufpreis unter 5 Mio. €.',
+    intro: 'Kostenlose Veröffentlichung, keine Provision. Für Unternehmen in der Europäischen Union und im Vereinigten Königreich mit einem Kaufpreis unter 5 Mio. €.',
     listingTitle: 'Titel des Inserats',
     titleHint: 'Ohne Firmennamen. Z. B.: Industrieschreinerei, 12 Mitarbeiter, Bayern',
     summary: 'Kurzbeschreibung (max. 300 Zeichen)',
@@ -206,10 +206,10 @@ const de: Dict = {
 const es: Dict = {
   tagline: 'Comprar y vender empresas de menos de 5 M€ en Europa',
   metaDescription:
-    'Seyder Deal: anuncios gratuitos de empresas en venta por menos de 5 millones de euros en toda la Unión Europea. Publicación gratuita, sin comisión.',
+    'Seyder Deal: anuncios gratuitos de empresas en venta por menos de 5 millones de euros en toda la Unión Europea y el Reino Unido. Publicación gratuita, sin comisión.',
   nav: { browse: 'Empresas en venta', sell: 'Vender', platforms: 'Plataformas', blog: 'Blog' },
   heroTitle: 'El mercado europeo de pequeñas empresas en venta',
-  heroSub: 'Anuncios gratuitos para ventas de menos de 5 M€, en los 27 países de la Unión Europea.',
+  heroSub: 'Anuncios gratuitos para ventas de menos de 5 M€, en los 27 países de la Unión Europea y el Reino Unido.',
   searchPlaceholder: 'Actividad, ciudad, palabra clave',
   search: 'Buscar',
   sellCta: 'Publicar un anuncio gratis',
@@ -226,7 +226,7 @@ const es: Dict = {
   faqTitle: 'Preguntas frecuentes',
   faq: [
     ['¿Publicar es realmente gratis?', 'Sí. Publicar un anuncio y contactar con un vendedor es gratuito, sin comisión sobre la venta.'],
-    ['¿Qué empresas se pueden publicar?', 'Cualquier empresa o negocio situado en la Unión Europea con un precio de venta inferior a 5 millones de euros.'],
+    ['¿Qué empresas se pueden publicar?', 'Cualquier empresa o negocio situado en la Unión Europea o el Reino Unido con un precio de venta inferior a 5 millones de euros.'],
     ['¿De dónde proceden los anuncios?', 'De propietarios y asesores que publican directamente, y de plataformas asociadas que nos envían sus anuncios. En ese caso un enlace lleva al anuncio original.'],
   ],
   filters: { country: 'País', sector: 'Sector', maxPrice: 'Precio máximo', all: 'Todos', anyPrice: 'Sin límite' },
@@ -241,7 +241,7 @@ const es: Dict = {
   contact: { title: 'Contactar con el vendedor', name: 'Su nombre', email: 'Su correo electrónico', message: 'Su mensaje', send: 'Enviar', sent: 'Mensaje enviado al vendedor.', privacy: 'Sus datos se comparten únicamente con el vendedor.' },
   sell: {
     title: 'Vender su empresa',
-    intro: 'Publicación gratuita, sin comisión. Para empresas de la Unión Europea con un precio inferior a 5 M€.',
+    intro: 'Publicación gratuita, sin comisión. Para empresas de la Unión Europea y el Reino Unido con un precio inferior a 5 M€.',
     listingTitle: 'Título del anuncio',
     titleHint: 'Sin el nombre de la empresa. Ej.: Carpintería industrial, 12 empleados, Cataluña',
     summary: 'Resumen (máx. 300 caracteres)',
@@ -273,10 +273,10 @@ const es: Dict = {
 const it: Dict = {
   tagline: 'Comprare e vendere aziende sotto i 5 M€ in Europa',
   metaDescription:
-    "Seyder Deal: annunci gratuiti di aziende in vendita sotto i 5 milioni di euro in tutta l'Unione europea. Pubblicazione gratuita, nessuna commissione.",
+    "Seyder Deal: annunci gratuiti di aziende in vendita sotto i 5 milioni di euro in tutta l'Unione europea e nel Regno Unito. Pubblicazione gratuita, nessuna commissione.",
   nav: { browse: 'Aziende in vendita', sell: 'Vendere', platforms: 'Piattaforme', blog: 'Blog' },
   heroTitle: 'Il mercato europeo delle piccole aziende in vendita',
-  heroSub: "Annunci gratuiti per cessioni sotto i 5 M€, nei 27 paesi dell'Unione europea.",
+  heroSub: "Annunci gratuiti per cessioni sotto i 5 M€, nei 27 paesi dell'Unione europea e nel Regno Unito.",
   searchPlaceholder: 'Attività, città, parola chiave',
   search: 'Cerca',
   sellCta: 'Pubblica un annuncio gratuito',
@@ -293,7 +293,7 @@ const it: Dict = {
   faqTitle: 'Domande frequenti',
   faq: [
     ['Pubblicare è davvero gratuito?', 'Sì. Pubblicare un annuncio e contattare un venditore è gratuito, senza commissioni sulla vendita.'],
-    ['Quali aziende si possono pubblicare?', "Qualsiasi azienda o attività con sede nell'Unione europea e un prezzo di vendita inferiore a 5 milioni di euro."],
+    ['Quali aziende si possono pubblicare?', "Qualsiasi azienda o attività con sede nell'Unione europea o nel Regno Unito e un prezzo di vendita inferiore a 5 milioni di euro."],
     ['Da dove provengono gli annunci?', "Da titolari e consulenti che pubblicano direttamente, e da piattaforme partner che ci trasmettono i loro annunci. In quel caso un link porta all'annuncio originale."],
   ],
   filters: { country: 'Paese', sector: 'Settore', maxPrice: 'Prezzo massimo', all: 'Tutti', anyPrice: 'Nessun limite' },
@@ -308,7 +308,7 @@ const it: Dict = {
   contact: { title: 'Contatta il venditore', name: 'Il tuo nome', email: 'La tua e-mail', message: 'Il tuo messaggio', send: 'Invia', sent: 'Messaggio inoltrato al venditore.', privacy: 'I tuoi dati vengono condivisi solo con il venditore.' },
   sell: {
     title: 'Vendi la tua azienda',
-    intro: "Pubblicazione gratuita, nessuna commissione. Per aziende dell'Unione europea con un prezzo inferiore a 5 M€.",
+    intro: "Pubblicazione gratuita, nessuna commissione. Per aziende dell'Unione europea e del Regno Unito con un prezzo inferiore a 5 M€.",
     listingTitle: "Titolo dell'annuncio",
     titleHint: 'Senza il nome della società. Es.: Falegnameria industriale, 12 dipendenti, Veneto',
     summary: 'Sintesi (max 300 caratteri)',

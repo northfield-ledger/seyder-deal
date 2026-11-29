@@ -3,11 +3,11 @@ import type { Locale } from './i18n';
 const fr = {
   nav: 'Courtiers et cabinets',
   title: 'Courtiers et cabinets de cession : diffusez vos mandats dans toute l\'Europe',
-  description: 'Déposez gratuitement tous vos mandats de cession en un fichier. Vos annonces sont présentées à des acquéreurs des 27 pays de l\'Union, les contacts arrivent chez vous.',
+  description: 'Déposez gratuitement tous vos mandats de cession en un fichier. Vos annonces sont présentées à des acquéreurs des 27 pays de l\'Union et du Royaume-Uni, les contacts arrivent chez vous.',
   lead: 'Un fichier, tous vos mandats en ligne. Gratuit, sans commission, sans exclusivité.',
   points: [
     ['Vos contacts restent les vôtres', 'Chaque demande d\'acquéreur vous est transmise par e-mail. Nous ne contactons jamais vos cédants.'],
-    ['Cinq langues, 27 pays', 'Vos annonces sont visibles par des repreneurs français, allemands, espagnols, italiens et anglophones.'],
+    ['Cinq langues, 28 pays', 'Vos annonces sont visibles par des repreneurs français, allemands, espagnols, italiens et anglophones.'],
     ['Relecture avant publication', 'Chaque dépôt est relu par notre équipe. Vous retirez une annonce quand vous voulez, sur simple e-mail.'],
   ],
   howTitle: 'Format du fichier',
@@ -32,11 +32,11 @@ type D4 = typeof fr;
 const en: D4 = {
   nav: 'Brokers and advisors',
   title: 'Business brokers and advisors: show your mandates across Europe',
-  description: 'Upload all your sell-side mandates in one file, free of charge. Your listings reach buyers in the 27 EU countries and enquiries go straight to you.',
+  description: 'Upload all your sell-side mandates in one file, free of charge. Your listings reach buyers in the 27 EU countries and the UK, and enquiries go straight to you.',
   lead: 'One file, all your mandates online. Free, no commission, no exclusivity.',
   points: [
     ['Your leads stay yours', 'Every buyer enquiry is forwarded to you by email. We never contact your sellers.'],
-    ['Five languages, 27 countries', 'Your listings are seen by French, German, Spanish, Italian and English-speaking buyers.'],
+    ['Five languages, 28 countries', 'Your listings are seen by French, German, Spanish, Italian and English-speaking buyers.'],
     ['Reviewed before going live', 'Every upload is reviewed by our team. You can withdraw a listing at any time with a single email.'],
   ],
   howTitle: 'File format',
@@ -60,11 +60,11 @@ const en: D4 = {
 const de: D4 = {
   nav: 'Makler und Berater',
   title: 'Unternehmensmakler und M&A-Berater: Ihre Mandate europaweit sichtbar',
-  description: 'Laden Sie alle Verkaufsmandate kostenlos in einer Datei hoch. Ihre Inserate erreichen Käufer in den 27 EU-Ländern, Anfragen gehen direkt an Sie.',
+  description: 'Laden Sie alle Verkaufsmandate kostenlos in einer Datei hoch. Ihre Inserate erreichen Käufer in den 27 EU-Ländern und im Vereinigten Königreich, Anfragen gehen direkt an Sie.',
   lead: 'Eine Datei, alle Mandate online. Kostenlos, ohne Provision, ohne Exklusivität.',
   points: [
     ['Ihre Kontakte bleiben Ihre Kontakte', 'Jede Käuferanfrage wird per E-Mail an Sie weitergeleitet. Wir kontaktieren Ihre Verkäufer nicht.'],
-    ['Fünf Sprachen, 27 Länder', 'Ihre Inserate werden von deutsch-, französisch-, spanisch-, italienisch- und englischsprachigen Käufern gesehen.'],
+    ['Fünf Sprachen, 28 Länder', 'Ihre Inserate werden von deutsch-, französisch-, spanisch-, italienisch- und englischsprachigen Käufern gesehen.'],
     ['Prüfung vor Veröffentlichung', 'Jeder Upload wird von unserem Team geprüft. Ein Inserat ziehen Sie jederzeit per E-Mail zurück.'],
   ],
   howTitle: 'Dateiformat',
@@ -88,11 +88,11 @@ const de: D4 = {
 const es: D4 = {
   nav: 'Intermediarios y asesores',
   title: 'Intermediarios y asesores: sus mandatos de venta visibles en toda Europa',
-  description: 'Suba gratis todos sus mandatos de venta en un solo archivo. Sus anuncios llegan a compradores de los 27 países de la UE y los contactos van directamente a usted.',
+  description: 'Suba gratis todos sus mandatos de venta en un solo archivo. Sus anuncios llegan a compradores de los 27 países de la UE y del Reino Unido, y los contactos van directamente a usted.',
   lead: 'Un archivo, todos sus mandatos en línea. Gratis, sin comisión, sin exclusividad.',
   points: [
     ['Sus contactos siguen siendo suyos', 'Cada solicitud de un comprador se le reenvía por correo. Nunca contactamos a sus vendedores.'],
-    ['Cinco idiomas, 27 países', 'Sus anuncios los ven compradores de habla española, francesa, alemana, italiana e inglesa.'],
+    ['Cinco idiomas, 28 países', 'Sus anuncios los ven compradores de habla española, francesa, alemana, italiana e inglesa.'],
     ['Revisión antes de publicar', 'Nuestro equipo revisa cada envío. Puede retirar un anuncio cuando quiera con un simple correo.'],
   ],
   howTitle: 'Formato del archivo',
@@ -116,11 +116,11 @@ const es: D4 = {
 const it: D4 = {
   nav: 'Intermediari e advisor',
   title: 'Intermediari e advisor: i vostri mandati di vendita visibili in tutta Europa',
-  description: 'Caricate gratis tutti i mandati di vendita in un solo file. Gli annunci raggiungono acquirenti dei 27 paesi UE e i contatti arrivano direttamente a voi.',
+  description: 'Caricate gratis tutti i mandati di vendita in un solo file. Gli annunci raggiungono acquirenti dei 27 paesi UE e del Regno Unito e i contatti arrivano direttamente a voi.',
   lead: 'Un file, tutti i mandati online. Gratis, senza commissioni, senza esclusiva.',
   points: [
     ['I vostri contatti restano vostri', 'Ogni richiesta di un acquirente vi viene inoltrata via e-mail. Non contattiamo mai i vostri venditori.'],
-    ['Cinque lingue, 27 paesi', 'Gli annunci sono visti da acquirenti di lingua italiana, francese, tedesca, spagnola e inglese.'],
+    ['Cinque lingue, 28 paesi', 'Gli annunci sono visti da acquirenti di lingua italiana, francese, tedesca, spagnola e inglese.'],
     ['Verifica prima della pubblicazione', 'Ogni caricamento è verificato dal nostro team. Potete ritirare un annuncio in qualsiasi momento con una e-mail.'],
   ],
   howTitle: 'Formato del file',
