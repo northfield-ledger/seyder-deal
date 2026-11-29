@@ -133,6 +133,7 @@ export function OfferBuilder() {
           <section>
             <h3>Portée de l’offre</h3>
             <p>Le candidat reconnaît que l’offre ne peut être ni modifiée, sauf dans un sens plus favorable aux objectifs de l’article L. 642-1, ni retirée, et qu’elle le lie jusqu’à la décision du tribunal arrêtant le plan (article L. 642-2, V).</p>
+            <p>Le candidat a noté qu’aucune modification ne peut être apportée à l’offre moins de deux jours ouvrés avant l’audience d’examen des offres, à peine d’irrecevabilité (article R. 642-1 du code de commerce).</p>
             <p>Le candidat déclare ne pas être frappé par les interdictions d’acquérir prévues à l’article L. 642-3 du code de commerce.</p>
           </section>
           <section>
