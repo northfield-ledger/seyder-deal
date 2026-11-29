@@ -35,7 +35,7 @@ export const PRIVACY: Record<Locale, Doc> = {
         "Sous-traitants : l'hébergeur du site (voir les mentions légales) et, le cas échéant, le prestataire d'envoi d'e-mails.",
       ]],
       ['Cookies et mesure d\'audience', [
-        "Le site ne dépose aucun cookie publicitaire ni de suivi et n'utilise aucun outil de mesure d'audience tiers. Aucun bandeau de consentement n'est donc nécessaire.",
+        "Le site ne dépose aucun cookie publicitaire. La mesure d'audience utilise Google Analytics (Google Ireland Ltd), uniquement si vous l'acceptez dans le bandeau affiché à votre première visite ; en cas de refus, rien n'est chargé ni transmis à Google. Vous pouvez revenir sur votre choix en effaçant les données du site dans votre navigateur.",
         "Une préférence d'affichage (fermeture d'un message) peut être enregistrée dans votre navigateur. Un cookie technique existe pour l'espace d'administration uniquement.",
         "L'hébergeur conserve des journaux techniques (adresse IP, date, page) à des fins de sécurité.",
       ]],
@@ -81,7 +81,7 @@ export const PRIVACY: Record<Locale, Doc> = {
         'Processors: the site host (see the legal notice) and, where applicable, the e-mail delivery provider.',
       ]],
       ['Cookies and analytics', [
-        'The site sets no advertising or tracking cookie and uses no third-party analytics. No consent banner is therefore needed.',
+        'The site sets no advertising cookie. Traffic is measured with Google Analytics (Google Ireland Ltd), only if you accept it in the banner shown on your first visit; if you decline, nothing is loaded or sent to Google. You can change your choice by clearing the site data in your browser.',
         'A display preference (closing a message) may be stored in your browser. A technical cookie exists for the admin area only.',
         'The host keeps technical logs (IP address, date, page) for security purposes.',
       ]],
@@ -127,7 +127,7 @@ export const PRIVACY: Record<Locale, Doc> = {
         'Auftragsverarbeiter: der Hoster der Website (siehe Impressum) und gegebenenfalls der E-Mail-Versanddienst.',
       ]],
       ['Cookies und Reichweitenmessung', [
-        'Die Website setzt keine Werbe- oder Tracking-Cookies und nutzt keine Analysewerkzeuge Dritter. Ein Einwilligungsbanner ist daher nicht erforderlich.',
+        'Die Website setzt keine Werbe-Cookies. Die Reichweite wird mit Google Analytics (Google Ireland Ltd) gemessen, nur wenn Sie im Banner beim ersten Besuch einwilligen; bei Ablehnung wird nichts geladen oder an Google übermittelt. Sie können Ihre Wahl ändern, indem Sie die Websitedaten in Ihrem Browser löschen.',
         'Eine Anzeigeeinstellung (Schließen eines Hinweises) kann in Ihrem Browser gespeichert werden. Ein technisches Cookie gibt es nur für den Administrationsbereich.',
         'Der Hoster speichert technische Protokolle (IP-Adresse, Datum, Seite) zu Sicherheitszwecken.',
       ]],
@@ -173,7 +173,7 @@ export const PRIVACY: Record<Locale, Doc> = {
         'Encargados: el proveedor de alojamiento (véase el aviso legal) y, en su caso, el proveedor de envío de correos.',
       ]],
       ['Cookies y medición de audiencia', [
-        'El sitio no instala cookies publicitarias ni de seguimiento y no usa herramientas de analítica de terceros. Por eso no hace falta banner de consentimiento.',
+        'El sitio no instala cookies publicitarias. La audiencia se mide con Google Analytics (Google Ireland Ltd), solo si usted lo acepta en el banner mostrado en su primera visita; si lo rechaza, no se carga ni se envía nada a Google. Puede cambiar su elección borrando los datos del sitio en su navegador.',
         'Puede guardarse en su navegador una preferencia de visualización (cierre de un mensaje). Solo existe una cookie técnica para el área de administración.',
         'El proveedor de alojamiento conserva registros técnicos (dirección IP, fecha, página) con fines de seguridad.',
       ]],
@@ -219,7 +219,7 @@ export const PRIVACY: Record<Locale, Doc> = {
         "Responsabili del trattamento: l'hosting del sito (vedi note legali) e, se del caso, il fornitore di invio e-mail.",
       ]],
       ['Cookie e statistiche', [
-        'Il sito non installa cookie pubblicitari o di tracciamento e non usa strumenti di analisi di terzi. Non serve quindi alcun banner di consenso.',
+        'Il sito non installa cookie pubblicitari. Il traffico è misurato con Google Analytics (Google Ireland Ltd), solo se lo accetti nel banner mostrato alla prima visita; in caso di rifiuto nulla viene caricato né inviato a Google. Puoi cambiare la tua scelta cancellando i dati del sito nel browser.',
         "Una preferenza di visualizzazione (chiusura di un messaggio) può essere salvata nel tuo browser. Esiste un cookie tecnico solo per l'area di amministrazione.",
         "L'hosting conserva registri tecnici (indirizzo IP, data, pagina) per finalità di sicurezza.",
       ]],
