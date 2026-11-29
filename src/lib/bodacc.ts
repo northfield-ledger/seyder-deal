@@ -770,6 +770,64 @@ export function parseEstonia(csv: Buffer): EuRow[] {
   return out;
 }
 
+// --- Royaume-Uni : The Gazette (journal officiel), Open Government Licence v3.0 ---
+// Avis d'insolvabilité de sociétés (catégorie 24). Format vérifié le 29/11/2026 sur /insolvency/notice/data.json.
+// 2410 : nomination d'administrateurs (l'activité peut être cédée) ; 2452 : liquidation prononcée par le tribunal ;
+// 2441 et 2443 : liquidation volontaire des créanciers. Les liquidations de sociétés solvables (243x) sont écartées.
+const UK_FEED = 'https://www.thegazette.co.uk/insolvency/notice/data.json';
+const UK_KINDS: Record<string, ProcKind> = { '2410': 'rj', '2452': 'lj', '2441': 'lj', '2443': 'lj' };
+const UK_DAYS = 180;
+
+export function parseGazette(body: unknown): EuRow[] {
+  const entries = ((body as { entry?: unknown })?.entry || []) as Record<string, unknown>[];
+  const out: EuRow[] = [];
+  for (const e of Array.isArray(entries) ? entries : []) {
+    const kind = UK_KINDS[String(e['f:notice-code'] ?? '')];
+    const name = String(e.title ?? '').trim();
+    const num = String(e.content ?? '').match(/Company Number:?\s*([A-Z0-9]{6,8})\b/i)?.[1]?.toUpperCase();
+    const id = String(e.id ?? '').match(/(\d+)\s*$/)?.[1];
+    const date = String(e.published ?? '').slice(0, 10);
+    if (!kind || !name || !num || !id || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    out.push({
+      siren: `GB:${num}`, notice_id: id, pub_date: date, kind,
+      nature: String((e.category as { '@term'?: string })?.['@term'] ?? '').slice(0, 120),
+      name: name.slice(0, 160), city: null, tribunal: null,
+      url: `https://www.thegazette.co.uk/notice/${id}`, country: 'GB', enriched: true, v: 2,
+    });
+  }
+  return out;
+}
+
+/** Importe les avis récents (3 jours en régime courant, 90 jours au premier passage) sans effacer l'existant. */
+async function syncUk(today: string): Promise<number> {
+  if (!db) return 0;
+  const first = !(await kvGet('uk_seeded'));
+  const from = addDays(today, first ? -90 : -3);
+  let n = 0;
+  for (let page = 1; page <= (first ? 250 : 15); page++) {
+    const qs = new URLSearchParams({ categorycode: '24', 'results-page-size': '100', 'results-page': String(page), 'start-publish-date': from });
+    const res = await fetch(`${UK_FEED}?${qs}`, { headers: { ...UA, Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = (await res.json()) as { entry?: unknown[] };
+    if (!body.entry?.length) break;
+    const rows = parseGazette(body);
+    // Une administration (reprise possible) n'est jamais écrasée par un avis de liquidation plus ancien.
+    for (const r of rows) {
+      await db`
+        insert into bodacc_proc ${db(r)} on conflict (siren) do update set
+          notice_id = excluded.notice_id, pub_date = excluded.pub_date, kind = excluded.kind, nature = excluded.nature, name = excluded.name, url = excluded.url
+        where bodacc_proc.pub_date is null or excluded.pub_date >= bodacc_proc.pub_date`;
+    }
+    n += rows.length;
+    if (body.entry.length < 100) break;
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  await db`delete from bodacc_proc where country = 'GB' and pub_date < current_date - ${UK_DAYS}::int`;
+  await kvSet('uk_seeded', today);
+  cache.clear();
+  return n;
+}
+
 async function replaceCountry(country: string, rows: EuRow[]): Promise<void> {
   if (!db) return;
   await db.begin(async (tx) => {
@@ -805,6 +863,11 @@ export async function syncEurope(): Promise<void> {
     result.EE = String(rows.length);
   } catch (e) {
     result.EE = `erreur : ${(e as Error).message}`.slice(0, 160);
+  }
+  try {
+    result.GB = String(await syncUk(today));
+  } catch (e) {
+    result.GB = `erreur : ${(e as Error).message}`.slice(0, 160);
   }
   await kvSet('eu_last_result', `${today} ${JSON.stringify(result)}`);
 }
