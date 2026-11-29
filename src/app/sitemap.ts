@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...multi((l) => href(l, 'sources'), 0.6),
     ...multi((l) => href(l, 'privacy'), 0.3),
     { url: abs(href('fr', 'offer')), changeFrequency: 'monthly' as const, priority: 0.8 },
+    { url: abs(href('fr', 'succession')), changeFrequency: 'weekly' as const, priority: 0.8 },
     ...multi((l) => href(l, 'blog'), 0.6),
   ];
   // Pages pays et secteur : uniquement celles qui ont du contenu (sinon noindex).

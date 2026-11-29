@@ -156,3 +156,23 @@ create table if not exists favorites (
   created_at timestamptz not null default now(),
   primary key (user_id, kind, ref)
 );
+
+-- Repérage des PME à transmettre : sociétés dont tous les dirigeants personnes physiques ont 60 ans ou plus.
+-- Source : API Recherche d'entreprises (Sirene, RNE), Licence Ouverte. Aucun nom de personne n'est stocké.
+create table if not exists succession (
+  siren      text primary key,
+  name       text not null,
+  naf        text,
+  sector     text not null default 'other',
+  dept       text,
+  city       text,
+  staff      text,
+  ca         bigint,
+  rn         bigint,
+  fin_year   integer,
+  age_min    integer not null,
+  n_dir      integer not null,
+  updated_at timestamptz not null default now()
+);
+create index if not exists succession_dept_idx on succession (dept);
+create index if not exists succession_sector_idx on succession (sector);

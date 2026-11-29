@@ -110,5 +110,12 @@
     "de": "uebernahmeangebot",
     "es": "oferta-de-adquisicion",
     "it": "offerta-di-acquisizione"
+  },
+  "succession": {
+    "fr": "pme-a-transmettre",
+    "en": "succession-map",
+    "de": "nachfolge-karte",
+    "es": "mapa-de-relevo",
+    "it": "mappa-successione"
   }
 }
