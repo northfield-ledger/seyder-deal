@@ -179,4 +179,7 @@ create table if not exists succession (
 );
 create index if not exists succession_dept_idx on succession (dept);
 create index if not exists succession_sector_idx on succession (sector);
+
+-- Espace de travail d'un dossier suivi : offre de reprise, prévisionnel et pièces (JSON, privé au compte).
+alter table favorites add column if not exists data jsonb;
 `;

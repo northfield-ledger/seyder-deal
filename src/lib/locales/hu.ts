@@ -278,7 +278,7 @@ const pack: FullPack = {
     admin: "Adminisztráció",
     errors: { form: "Ellenőrizze a nevet, az e-mail-címet és a jelszót (legalább 10 karakter).", code: "Ez a cím a csapat számára van fenntartva: hibás aktiváló kód.", exists: "Ezzel a címmel már létezik fiók. Kérjük, jelentkezzen be.", login: "Hibás e-mail-cím vagy jelszó." },
   },
-  fav: {
+  fav: { open: 'Dosszié megnyitása',
     follow: "Követés", following: "Követve", followTitle: "Hozzáadás az ügyeimhez",
     dossiers: "Ügyeim", dossiersIntro: "Az Ön által követett cégek és hirdetések, a folyamat szakaszával és privát jegyzeteivel. Önön kívül senki más nem látja őket.",
     noDossier: "Még nincs követett ügy. Kattintson a „Követés” gombra a nehéz helyzetben lévő cégek listájában vagy egy hirdetésen.",

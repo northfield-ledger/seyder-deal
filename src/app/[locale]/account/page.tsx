@@ -94,7 +94,6 @@ export default async function Account({ params, searchParams }: P) {
         <div className="dossiers">
           {companies.map((c) => {
             const r = quickRead(c.fin);
-            const offerQs = new URLSearchParams({ debtor: c.name, debtorSiren: c.siren, ...(c.tribunal ? { court: c.tribunal } : {}) }).toString();
             return (
               <article key={c.siren} id={`d-${c.siren}`} className="dossier">
                 <h3 lang="fr">{c.name}</h3>
@@ -107,7 +106,7 @@ export default async function Account({ params, searchParams }: P) {
                   <button className="btn small" type="submit">{f.save}</button>
                 </form>
                 <p className="cta-row">
-                  {c.country === 'FR' && c.kind !== 'bk' && <Link className="btn small ghost" href={`${href('fr', 'offer')}?${offerQs}`}>{f.offer}</Link>}
+                  <Link className="btn small" href={href(locale, 'account', encodeURIComponent(c.siren))}>{f.open}</Link>
                   {c.url && <a className="btn small ghost" href={c.url} rel="noopener nofollow" target="_blank">{f.notice} ↗</a>}
                 </p>
                 <form action={toggleFavorite}>

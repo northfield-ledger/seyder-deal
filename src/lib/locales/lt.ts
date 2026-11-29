@@ -287,7 +287,7 @@ const pack: FullPack = {
     admin: 'Administravimas',
     errors: { form: 'Patikrinkite vardą, el. paštą ir slaptažodį (ne mažiau kaip 10 simbolių).', code: 'Šis adresas skirtas tik komandai: neteisingas aktyvavimo kodas.', exists: 'Paskyra su šiuo adresu jau yra. Prisijunkite.', login: 'Neteisingas el. paštas arba slaptažodis.' },
   },
-  fav: {
+  fav: { open: 'Atidaryti bylą',
     follow: 'Sekti', following: 'Sekama', followTitle: 'Pridėti prie mano bylų',
     dossiers: 'Mano bylos', dossiersIntro: 'Jūsų sekamos įmonės ir skelbimai su etapu ir asmeninėmis pastabomis. Niekas kitas jų nemato.',
     noDossier: 'Dar nėra nė vienos bylos. Paspauskite „Sekti“ sunkumus patiriančių įmonių sąraše arba skelbime.',

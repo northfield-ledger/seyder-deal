@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 /**
  * Générateur d'offre de reprise (plan de cession, art. L. 642-2 du code de commerce).
@@ -71,7 +71,7 @@ const SECTIONS: Section[] = [
   ] },
 ];
 
-const ANNEXES = [
+export const ANNEXES = [
   'Extrait Kbis de moins de trois mois et statuts du candidat',
   'Pièce d’identité du représentant légal',
   'Trois derniers bilans du candidat et de ses garants',
@@ -85,35 +85,53 @@ const ANNEXES = [
 
 const KEY = 'sd_offer_v1';
 
-export function OfferBuilder() {
-  const [f, setF] = useState<F>({});
+export function OfferBuilder({ initial, onChange, annex }: { initial?: F; onChange?: (f: F) => void; annex?: React.ReactNode } = {}) {
+  const [f, setF] = useState<F>(initial || {});
   const [doc, setDoc] = useState(false);
   useEffect(() => {
+    if (initial) return; // mode dossier : les données viennent du compte
     const init: F = {};
     try { Object.assign(init, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* stockage indisponible */ }
     const q = new URLSearchParams(location.search);
     for (const k of ['debtor', 'debtorSiren', 'court']) { const v = q.get(k); if (v && !init[k]) init[k] = v.slice(0, 200); }
     setF(init);
-  }, []);
-  const set = (k: string, v: string) => setF((p) => {
-    const n = { ...p, [k]: v };
-    try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* idem */ }
-    return n;
-  });
+  }, [initial]);
+  // Valeurs poussées par le prévisionnel du dossier.
+  useEffect(() => { if (initial) setF(initial); }, [initial]);
+  const set = (k: string, v: string) => {
+    const n = { ...f, [k]: v };
+    setF(n);
+    if (onChange) onChange(n);
+    else try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* stockage indisponible */ }
+  };
   const required = useMemo(() => SECTIONS.flatMap((s) => s.fields.filter((x) => x.req)), []);
   const missing = required.filter((x) => !(f[x.k] || '').trim());
   const done = required.length - missing.length;
   const today = new Date().toLocaleDateString('fr-FR');
+  const docRef = useRef<HTMLElement>(null);
+  /** Fichier Word : document HTML au format reconnu par Word, LibreOffice, Pages et Google Docs, entièrement modifiable. */
+  const downloadWord = () => {
+    if (!docRef.current) return;
+    const css = 'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4}h2{font-size:16pt;text-align:center}h3{font-size:12.5pt;border-bottom:1px solid #999;margin-top:18pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3pt 6pt;font-size:10pt}td.num,th.num{text-align:right}.small{font-size:9.5pt;color:#555}.todo{color:#b42318}@page{margin:2.2cm}';
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Offre de reprise</title><style>${css}</style></head><body>${docRef.current.innerHTML}</body></html>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' }));
+    a.download = `offre-de-reprise-${(f.debtor || 'dossier').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'dossier'}.doc`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
 
   if (doc) {
     return (
       <div>
         <p className="cta-row noprint">
           <button className="btn" type="button" onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>
+          {onChange && <button className="btn" type="button" onClick={downloadWord}>Télécharger en Word</button>}
           <button className="btn ghost" type="button" onClick={() => setDoc(false)}>Modifier</button>
         </p>
         {missing.length > 0 && <p className="err noprint">{missing.length} rubrique(s) obligatoire(s) encore vide(s) : elles apparaissent « À compléter » dans le document.</p>}
-        <article className="offer-doc">
+        {!onChange && <p className="small muted noprint">Avec un compte gratuit : dossier enregistré, prévisionnel sur 3 ans joint à l’offre et téléchargement en Word.</p>}
+        <article className="offer-doc" ref={docRef}>
           <p className="small">{f.buyer || '[Candidat]'}<br />{f.buyerForm}</p>
           <p className="small" style={{ textAlign: 'right' }}>À l’attention de {f.organs || '[administrateur judiciaire / liquidateur]'}<br />Le {today}</p>
           <h2>Offre de reprise en plan de cession</h2>
@@ -140,6 +158,7 @@ export function OfferBuilder() {
             <h3>Pièces annexées</h3>
             <ul>{ANNEXES.map((a) => <li key={a}>{a}</li>)}</ul>
           </section>
+          {annex}
           <p style={{ marginTop: 32 }}>Fait à ....................., le {today}<br /><br />{f.buyer || '[Candidat]'}, représenté par {f.buyerRep || '[représentant]'}<br />Signature :</p>
         </article>
       </div>
@@ -148,7 +167,7 @@ export function OfferBuilder() {
 
   return (
     <form className="form" onSubmit={(e) => { e.preventDefault(); setDoc(true); window.scrollTo(0, 0); }}>
-      <p className="ok" role="status">Rubriques obligatoires remplies : {done} / {required.length}. Vos saisies restent dans votre navigateur, rien n’est envoyé.</p>
+      <p className="ok" role="status">Rubriques obligatoires remplies : {done} / {required.length}. {onChange ? 'Vos saisies sont enregistrées dans votre dossier, visibles de vous seul.' : 'Vos saisies restent dans votre navigateur, rien n’est envoyé.'}</p>
       {SECTIONS.map((s) => (
         <fieldset key={s.id}>
           <legend>{s.title}</legend>

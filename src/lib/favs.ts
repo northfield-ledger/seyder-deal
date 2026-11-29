@@ -45,3 +45,17 @@ export async function listingFavs(userId: number): Promise<ListingFav[]> {
     from favorites f join listings l on l.id::text = f.ref
     where f.user_id = ${userId} and f.kind = 'listing' order by f.created_at desc`;
 }
+
+export type Workspace = { offer?: Record<string, string>; bp?: Record<string, string>; docs?: Record<string, boolean>; deadline?: string };
+export async function getWorkspace(userId: number, siren: string): Promise<(CompanyFav & { data: Workspace | null }) | null> {
+  if (!db) return null;
+  const rows = await db<(CompanyFav & { data: Workspace | null })[]>`
+    select p.siren, p.pub_date::text as pub_date, p.kind, p.nature, p.name, p.dept, p.dept_name, p.city, p.tribunal, p.sector, p.naf, p.staff, p.url, p.fin, p.country, f.stage, f.note, f.data
+    from favorites f join bodacc_proc p on p.siren = f.ref
+    where f.user_id = ${userId} and f.kind = 'company' and f.ref = ${siren}`;
+  return rows[0] ?? null;
+}
+export async function saveWorkspaceData(userId: number, siren: string, data: Workspace): Promise<void> {
+  if (!db) return;
+  await db`update favorites set data = ${db.json(data as never)} where user_id = ${userId} and kind = 'company' and ref = ${siren}`;
+}

@@ -277,7 +277,7 @@ const pack: FullPack = {
     admin: 'Back-office',
     errors: { form: 'Verifique o nome, o e-mail e a palavra-passe (mínimo de 10 caracteres).', code: 'Este endereço está reservado à equipa: código de ativação incorreto.', exists: 'Já existe uma conta com este endereço. Inicie sessão.', login: 'E-mail ou palavra-passe incorretos.' },
   },
-  fav: {
+  fav: { open: 'Abrir o dossiê',
     follow: 'Seguir', following: 'A seguir', followTitle: 'Adicionar aos meus dossiês',
     dossiers: 'Os meus dossiês', dossiersIntro: 'As empresas e os anúncios que segue, com a respetiva etapa e as suas notas privadas. Mais ninguém os vê.',
     noDossier: 'Ainda não segue nenhum dossiê. Clique em «Seguir» na lista de empresas insolventes ou num anúncio.',

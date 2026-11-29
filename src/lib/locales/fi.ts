@@ -262,7 +262,7 @@ const pack: FullPack = {
     admin: 'Ylläpito',
     errors: { form: 'Tarkista nimi, sähköpostiosoite ja salasana (vähintään 10 merkkiä).', code: 'Tämä osoite on varattu tiimille: väärä aktivointikoodi.', exists: 'Tällä osoitteella on jo tili. Kirjaudu sisään.', login: 'Väärä sähköpostiosoite tai salasana.' },
   },
-  fav: {
+  fav: { open: 'Avaa kansio',
     follow: 'Seuraa', following: 'Seurannassa', followTitle: 'Lisää omiin kohteisiin',
     dossiers: 'Omat kohteet', dossiersIntro: 'Seuraamasi yritykset ja ilmoitukset, vaiheineen ja yksityisine muistiinpanoineen. Kukaan muu ei näe niitä.',
     noDossier: 'Ei vielä seurattavia kohteita. Napsauta ”Seuraa” konkurssiyritysten luettelossa tai ilmoituksessa.',

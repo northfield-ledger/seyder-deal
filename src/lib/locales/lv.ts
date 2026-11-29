@@ -279,7 +279,7 @@ const pack: FullPack = {
     admin: 'Administrēšana',
     errors: { form: 'Pārbaudiet vārdu, e-pastu un paroli (vismaz 10 rakstzīmes).', code: 'Šī adrese ir rezervēta komandai: nepareizs aktivizācijas kods.', exists: 'Ar šo adresi jau ir izveidots konts. Lūdzu, pieslēdzieties.', login: 'Nepareizs e-pasts vai parole.' },
   },
-  fav: {
+  fav: { open: 'Atvērt lietu',
     follow: 'Sekot', following: 'Sekojat', followTitle: 'Pievienot manām lietām',
     dossiers: 'Manas lietas', dossiersIntro: 'Uzņēmumi un sludinājumi, kuriem sekojat, ar jūsu posmu un privātām piezīmēm. Neviens cits tos neredz.',
     noDossier: 'Vēl nav nevienas lietas. Noklikšķiniet uz „Sekot” maksātnespējīgo uzņēmumu sarakstā vai sludinājumā.',

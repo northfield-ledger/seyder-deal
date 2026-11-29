@@ -2,7 +2,7 @@
 
 import { isKind } from './kinds';
 import { checkPassword, currentUser, endSession, hashPassword, isAdminEmail, startSession } from './auth';
-import { isStage, toggleFav, updateFav } from './favs';
+import { isStage, saveWorkspaceData, toggleFav, updateFav, type Workspace } from './favs';
 import { createUser, findUserByEmail } from './store';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -305,4 +305,16 @@ export async function saveDossier(fd: FormData): Promise<void> {
   const stage = str(fd, 'stage', 20);
   if ((kind === 'listing' || kind === 'company') && isStage(stage)) await updateFav(user!.id, kind, ref, stage, str(fd, 'note', 4000));
   redirect(`${href(locale, 'account')}#d-${ref}`);
+}
+
+/** Enregistre l'espace de travail d'un dossier (appelé par le navigateur, sans redirection). */
+export async function saveWorkspace(ref: string, json: string): Promise<{ ok: boolean }> {
+  const user = await currentUser();
+  if (!user || !/^[A-Za-z0-9:._-]{1,40}$/.test(ref) || json.length > 120_000) return { ok: false };
+  let data: Workspace;
+  try { data = JSON.parse(json) as Workspace; } catch { return { ok: false }; }
+  const strMap = (o: unknown, max: number) => Object.fromEntries(Object.entries((o && typeof o === 'object' ? o : {}) as Record<string, unknown>).filter(([k, v]) => /^[A-Za-z0-9]{1,30}$/.test(k) && typeof v === 'string').map(([k, v]) => [k, (v as string).slice(0, max)]));
+  const docs = Object.fromEntries(Object.entries((data.docs && typeof data.docs === 'object' ? data.docs : {}) as Record<string, unknown>).filter(([k]) => /^\d{1,2}$/.test(k)).map(([k, v]) => [k, v === true]));
+  await saveWorkspaceData(user.id, ref, { offer: strMap(data.offer, 6000), bp: strMap(data.bp, 30), docs, deadline: /^\d{4}-\d{2}-\d{2}$/.test(String(data.deadline || '')) ? String(data.deadline) : undefined });
+  return { ok: true };
 }

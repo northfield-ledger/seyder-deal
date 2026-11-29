@@ -287,7 +287,7 @@ const pack: FullPack = {
     admin: "Administracija",
     errors: { form: "Provjerite ime, e-poštu i lozinku (najmanje 10 znakova).", code: "Ova je adresa rezervirana za tim: aktivacijski kod nije ispravan.", exists: "Račun s ovom adresom već postoji. Prijavite se.", login: "Neispravna e-pošta ili lozinka." },
   },
-  fav: {
+  fav: { open: 'Otvori dosje',
     follow: "Prati", following: "Pratite", followTitle: "Dodaj u moje predmete",
     dossiers: "Moji predmeti", dossiersIntro: "Tvrtke i oglasi koje pratite, s vašom fazom i privatnim bilješkama. Nitko ih drugi ne vidi.",
     noDossier: "Još nemate nijedan predmet. Kliknite „Prati“ na popisu tvrtki u poteškoćama ili na oglasu.",

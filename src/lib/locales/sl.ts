@@ -288,7 +288,7 @@ const pack: FullPack = {
     admin: 'Administracija',
     errors: { form: 'Preverite ime, e-naslov in geslo (najmanj 10 znakov).', code: 'Ta naslov je rezerviran za ekipo: napačna aktivacijska koda.', exists: 'Račun s tem naslovom že obstaja. Prijavite se.', login: 'Napačen e-naslov ali geslo.' },
   },
-  fav: {
+  fav: { open: 'Odpri dosje',
     follow: 'Spremljaj', following: 'Spremljate', followTitle: 'Dodaj med moje zadeve',
     dossiers: 'Moje zadeve', dossiersIntro: 'Podjetja in oglasi, ki jih spremljate, z vašo fazo in zasebnimi zapiski. Nihče drug jih ne vidi.',
     noDossier: 'Ne spremljate še nobene zadeve. Kliknite »Spremljaj« na seznamu podjetij v težavah ali pri oglasu.',

@@ -289,7 +289,7 @@ const pack: FullPack = {
     admin: 'Panel administracyjny',
     errors: { form: 'Sprawdź imię i nazwisko, adres e-mail i hasło (co najmniej 10 znaków).', code: 'Ten adres jest zarezerwowany dla zespołu: nieprawidłowy kod aktywacyjny.', exists: 'Konto z tym adresem już istnieje. Zaloguj się.', login: 'Nieprawidłowy adres e-mail lub hasło.' },
   },
-  fav: {
+  fav: { open: 'Otwórz teczkę',
     follow: 'Obserwuj', following: 'Obserwujesz', followTitle: 'Dodaj do moich teczek',
     dossiers: 'Moje teczki', dossiersIntro: 'Firmy i ogłoszenia, które obserwujesz, wraz z etapem i prywatnymi notatkami. Nikt poza Tobą ich nie widzi.',
     noDossier: 'Brak obserwowanych pozycji. Kliknij „Obserwuj” na liście firm w upadłości lub w ogłoszeniu.',

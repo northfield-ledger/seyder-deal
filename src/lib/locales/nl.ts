@@ -278,7 +278,7 @@ const pack: FullPack = {
     admin: "Beheer",
     errors: { form: "Controleer de naam, het e-mailadres en het wachtwoord (minstens 10 tekens).", code: "Dit adres is voorbehouden aan het team: onjuiste activatiecode.", exists: "Er bestaat al een account met dit adres. Log in.", login: "Onjuist e-mailadres of wachtwoord." },
   },
-  fav: {
+  fav: { open: 'Dossier openen',
     follow: "Volgen", following: "Gevolgd", followTitle: "Toevoegen aan mijn dossiers",
     dossiers: "Mijn dossiers", dossiersIntro: "De bedrijven en advertenties die u volgt, met uw fase en uw privénotities. Niemand anders kan ze zien.",
     noDossier: "Nog geen dossier. Klik op “Volgen” in de lijst met bedrijven in moeilijkheden of bij een advertentie.",

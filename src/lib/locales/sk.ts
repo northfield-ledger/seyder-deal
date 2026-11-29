@@ -281,7 +281,7 @@ const pack: FullPack = {
     admin: 'Administrácia',
     errors: { form: 'Skontrolujte meno, e-mail a heslo (najmenej 10 znakov).', code: 'Táto adresa je vyhradená pre tím: nesprávny aktivačný kód.', exists: 'Účet s touto adresou už existuje. Prihláste sa.', login: 'Nesprávny e-mail alebo heslo.' },
   },
-  fav: {
+  fav: { open: 'Otvoriť zložku',
     follow: 'Sledovať', following: 'Sledované', followTitle: 'Pridať do mojich spisov',
     dossiers: 'Moje spisy', dossiersIntro: 'Spoločnosti a inzeráty, ktoré sledujete, s vašou fázou a súkromnými poznámkami. Nikto iný ich nevidí.',
     noDossier: 'Zatiaľ nesledujete žiadny spis. Kliknite na „Sledovať“ v zozname firiem v ťažkostiach alebo pri inzeráte.',

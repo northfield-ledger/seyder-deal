@@ -278,7 +278,7 @@ const pack: FullPack = {
     admin: 'Administration',
     errors: { form: 'Kontrollér navn, e-mail og adgangskode (mindst 10 tegn).', code: 'Denne adresse er forbeholdt teamet: forkert aktiveringskode.', exists: 'Der findes allerede en konto med denne adresse. Log ind.', login: 'Forkert e-mail eller adgangskode.' },
   },
-  fav: {
+  fav: { open: 'Åbn sagen',
     follow: 'Følg', following: 'Følger', followTitle: 'Føj til mine sager',
     dossiers: 'Mine sager', dossiersIntro: 'De virksomheder og annoncer, du følger, med dit trin i processen og dine private noter. Ingen andre kan se dem.',
     noDossier: 'Du følger endnu ingen sager. Klik på "Følg" i listen over virksomheder i konkurs eller på en annonce.',

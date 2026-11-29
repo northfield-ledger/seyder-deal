@@ -282,7 +282,7 @@ const pack: FullPack = {
     admin: 'Haldus',
     errors: { form: 'Kontrollige nime, e-posti aadressi ja parooli (vähemalt 10 tähemärki).', code: 'See aadress on reserveeritud meeskonnale: vale aktiveerimiskood.', exists: 'Selle aadressiga konto on juba olemas. Palun logige sisse.', login: 'Vale e-posti aadress või parool.' },
   },
-  fav: {
+  fav: { open: 'Ava toimik',
     follow: 'Jälgi', following: 'Jälgitav', followTitle: 'Lisa minu toimikutesse',
     dossiers: 'Minu toimikud', dossiersIntro: 'Ettevõtted ja kuulutused, mida jälgite, koos teie etapi ja privaatsete märkmetega. Keegi teine neid ei näe.',
     noDossier: 'Ühtegi toimikut veel ei ole. Klõpsake „Jälgi“ raskustes ettevõtete loendis või kuulutusel.',

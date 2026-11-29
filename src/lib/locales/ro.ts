@@ -288,7 +288,7 @@ const pack: FullPack = {
     admin: "Administrare",
     errors: { form: "Verificați numele, adresa de e-mail și parola (minimum 10 caractere).", code: "Această adresă este rezervată echipei: cod de activare incorect.", exists: "Există deja un cont cu această adresă. Autentificați-vă.", login: "Adresă de e-mail sau parolă incorectă." },
   },
-  fav: {
+  fav: { open: 'Deschide dosarul',
     follow: "Urmărește", following: "Urmărit", followTitle: "Adăugați la dosarele mele",
     dossiers: "Dosarele mele", dossiersIntro: "Firmele și anunțurile pe care le urmăriți, cu etapa și notițele dumneavoastră private. Nimeni altcineva nu le vede.",
     noDossier: "Niciun dosar urmărit. Faceți clic pe „Urmărește” în lista firmelor în insolvență sau într-un anunț.",

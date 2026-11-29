@@ -274,7 +274,7 @@ const pack: FullPack = {
     admin: 'Administration',
     errors: { form: 'Kontrollera namn, e-postadress och lösenord (minst 10 tecken).', code: 'Den här adressen är reserverad för teamet: fel aktiveringskod.', exists: 'Det finns redan ett konto med den här adressen. Logga in.', login: 'Fel e-postadress eller lösenord.' },
   },
-  fav: {
+  fav: { open: 'Öppna ärendet',
     follow: 'Följ', following: 'Följer', followTitle: 'Lägg till i mina ärenden',
     dossiers: 'Mina ärenden', dossiersIntro: 'Företag och annonser som du följer, med ditt steg och dina privata anteckningar. Ingen annan kan se dem.',
     noDossier: 'Inget ärende ännu. Klicka på ”Följ” i listan över företag i konkurs eller på en annons.',
