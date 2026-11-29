@@ -1,0 +1,17 @@
+services:
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - wget -qO /tmp/boot.sh https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/sites/seyder-finance/boot.sh && exec sh /tmp/boot.sh
+    expose:
+      - "80"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.sfin.rule=Host(`seyder-finance.com`) || Host(`www.seyder-finance.com`)
+      - traefik.http.routers.sfin.priority=5000
+      - traefik.http.routers.sfin.entrypoints=websecure
+      - traefik.http.routers.sfin.tls.certresolver=letsencrypt
+      - traefik.http.services.sfin.loadbalancer.server.port=80
