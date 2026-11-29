@@ -130,4 +130,22 @@ create index if not exists bodacc_proc_country_idx on bodacc_proc (country);
 
 -- Nature de l'annonce : cession, recherche d'investisseurs ou de partenaire.
 alter table listings add column if not exists kind text not null default 'sale';
+
+-- Comptes utilisateurs : mot de passe haché (scrypt), sessions en base, annonces rattachées, compteur de vues.
+create table if not exists users (
+  id         bigserial primary key,
+  email      text unique not null,
+  name       text not null,
+  pass_hash  text not null,
+  is_admin   boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create table if not exists sessions (
+  token_hash text primary key,
+  user_id    bigint not null references users(id) on delete cascade,
+  expires_at timestamptz not null
+);
+alter table listings add column if not exists user_id bigint references users(id) on delete set null;
+alter table listings add column if not exists views integer not null default 0;
+create index if not exists listings_user_idx on listings (user_id);
 `;

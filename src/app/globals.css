@@ -273,3 +273,9 @@ a { color: var(--ink); }
 @media (max-width: 600px) { .consent { left: 12px; right: 12px; max-width: none; } }
 
 .pill.kind { background: #e8ebff; color: #2b3bd6; }
+
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.table th, .table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+.table th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }

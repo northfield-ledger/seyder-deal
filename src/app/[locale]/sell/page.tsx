@@ -5,6 +5,8 @@ import { countriesSorted, SECTOR_KEYS, sectorName } from '@/lib/taxonomy';
 import { submitListing } from '@/lib/actions';
 import { t4 } from '@/lib/dict4';
 import { KINDS, kindLabel, kindName } from '@/lib/kinds';
+import { currentUser } from '@/lib/auth';
+import { t8 } from '@/lib/dict8';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -22,11 +24,12 @@ export default async function Sell({ params, searchParams }: P) {
   const sp = await searchParams;
   const d = t(locale);
   const s = d.sell;
+  const user = await currentUser();
   return (
     <div className="wrap section narrow">
       <h1>{s.title}</h1>
       <p className="lead">{s.intro}</p>
-      <p><Link href={href(locale, 'partners')}>{t4(locale).nav} →</Link></p>
+      <p><Link href={href(locale, 'partners')}>{t4(locale).nav} →</Link>{!user && <> · <Link href={href(locale, 'account')}>{t8(locale).register} →</Link></>}</p>
       {sp.sent ? (
         <p className="ok" role="status">{s.success}</p>
       ) : (
@@ -70,8 +73,8 @@ export default async function Sell({ params, searchParams }: P) {
             <label>{d.fields.reason}<input name="reason" maxLength={200} /></label>
           </div>
           <div className="row">
-            <label>{s.yourName}<input name="contact_name" required maxLength={120} autoComplete="name" /></label>
-            <label>{s.yourEmail}<input name="contact_email" type="email" required maxLength={200} autoComplete="email" /></label>
+            <label>{s.yourName}<input name="contact_name" required maxLength={120} autoComplete="name" defaultValue={user?.name} /></label>
+            <label>{s.yourEmail}<input name="contact_email" type="email" required maxLength={200} autoComplete="email" defaultValue={user?.email} /></label>
           </div>
           <label className="check"><input type="checkbox" name="consent" required /> {s.consent}</label>
           <button className="btn" type="submit">{s.submit}</button>

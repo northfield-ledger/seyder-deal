@@ -11,6 +11,7 @@ import { TOOL_SLUGS, toolsFor } from '@/lib/tools';
 import { PRIVACY } from '@/lib/privacy';
 import { Nudge } from '@/components/nudge';
 import { Consent } from '@/components/consent';
+import { t8 } from '@/lib/dict8';
 import { t5 } from '@/lib/dict5';
 import { DEMO_MODE } from '@/lib/store';
 import { GeistSans } from 'geist/font/sans';
@@ -51,6 +52,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
               </div>
               <Link href={href(locale, 'confidential')}>{d2.navConfidential}</Link>
               <Link href={href(locale, 'blog')}>{d.nav.blog}</Link>
+              <Link href={href(locale, 'account')}>{t8(locale).nav}</Link>
               <Link className="btn small" href={href(locale, 'sell')}>{d.nav.sell}</Link>
             </nav>
           </div>

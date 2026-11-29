@@ -126,6 +126,7 @@ export type NewListing = {
   founded: number | null;
   reason: string | null;
   kind?: string;
+  user_id?: number | null;
   contact_name: string;
   contact_email: string;
 };
@@ -264,4 +265,51 @@ export async function ensureSchema(): Promise<void> {
       await new Promise((r) => setTimeout(r, 3000));
     }
   }
+}
+
+// --- Comptes utilisateurs ---
+
+export type UserRow = { id: number; email: string; name: string; pass_hash: string; is_admin: boolean };
+
+export async function findUserByEmail(email: string): Promise<UserRow | null> {
+  if (!sql) return null;
+  const rows = await sql<UserRow[]>`select id, email, name, pass_hash, is_admin from users where email = ${email.toLowerCase()}`;
+  return rows[0] || null;
+}
+
+export async function createUser(email: string, name: string, passHash: string, isAdmin: boolean): Promise<number | null> {
+  if (!sql) return null;
+  const rows = await sql<{ id: number }[]>`
+    insert into users ${sql({ email: email.toLowerCase(), name, pass_hash: passHash, is_admin: isAdmin })}
+    on conflict (email) do nothing returning id`;
+  return rows[0]?.id ?? null;
+}
+
+export type MyListing = { id: number; slug: string; title: string; status: string; kind: string; views: number; inquiries: number; created_at: string | Date };
+
+/** Annonces déposées depuis le compte, avec vues et demandes de contact reçues. */
+export async function listingsOfUser(userId: number): Promise<MyListing[]> {
+  if (!sql) return [];
+  return sql<MyListing[]>`
+    select l.id, l.slug, l.title, l.status, l.kind, l.views, l.created_at,
+      (select count(*)::int from inquiries i where i.listing_id = l.id) as inquiries
+    from listings l where l.user_id = ${userId} order by l.created_at desc`;
+}
+
+export async function countView(listingId: number): Promise<void> {
+  if (!sql) return;
+  await sql`update listings set views = views + 1 where id = ${listingId}`;
+}
+
+export async function adminStats(): Promise<{ users: number; published: number; pending: number; views: number; inquiries: number; leads: number }> {
+  if (!sql) return { users: 0, published: 0, pending: 0, views: 0, inquiries: 0, leads: 0 };
+  const [r] = await sql<{ users: number; published: number; pending: number; views: number; inquiries: number }[]>`
+    select (select count(*)::int from users) as users,
+      (select count(*)::int from listings where status = 'published' and origin = 'direct') as published,
+      (select count(*)::int from listings where status = 'pending') as pending,
+      (select coalesce(sum(views), 0)::int from listings) as views,
+      (select count(*)::int from inquiries) as inquiries`;
+  let leads = 0;
+  try { leads = (await sql<{ n: number }[]>`select count(*)::int as n from leads`)[0].n; } catch { /* table créée au premier contact */ }
+  return { ...r, leads };
 }

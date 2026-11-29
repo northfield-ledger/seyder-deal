@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { adminLogin, isAdmin, moderate, moderateAll, removeCompany } from '@/lib/actions';
-import { DEMO_MODE, pendingListings, recentLeads } from '@/lib/store';
+import { adminStats, DEMO_MODE, pendingListings, recentLeads } from '@/lib/store';
 import { formatEur } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +10,8 @@ export default async function Admin() {
   if (!(await isAdmin())) {
     return (
       <div className="wrap section narrow">
-        <h1>Modération</h1>
+        <h1>Back-office</h1>
+        <p className="muted">Équipe Seyder : connectez-vous avec votre compte sur <a href="/fr/compte">Mon compte</a>, ou saisissez le jeton.</p>
         <form className="form" action={adminLogin}>
           <label>Jeton administrateur<input name="token" type="password" required autoComplete="off" /></label>
           <button className="btn" type="submit">Entrer</button>
@@ -18,10 +19,19 @@ export default async function Admin() {
       </div>
     );
   }
-  const [items, leads] = await Promise.all([pendingListings(), recentLeads()]);
+  const [items, leads, stats] = await Promise.all([pendingListings(), recentLeads(), adminStats()]);
   return (
     <div className="wrap section">
-      <h1>Annonces en attente ({items.length})</h1>
+      <h1>Back-office</h1>
+      <dl className="facts">
+        <div><dt>Comptes</dt><dd>{stats.users}</dd></div>
+        <div><dt>Annonces en ligne</dt><dd>{stats.published}</dd></div>
+        <div><dt>En attente</dt><dd>{stats.pending}</dd></div>
+        <div><dt>Visites d'annonces</dt><dd>{stats.views}</dd></div>
+        <div><dt>Demandes de contact</dt><dd>{stats.inquiries}</dd></div>
+        <div><dt>Contacts simulateurs</dt><dd>{stats.leads}</dd></div>
+      </dl>
+      <h2>Annonces en attente ({items.length})</h2>
       {DEMO_MODE && <p className="err">Aucune base de données configurée (DATABASE_URL).</p>}
       <form className="cta-row" action={removeCompany} style={{ margin: '8px 0 16px' }}>
         <label>Retirer une société des procédures (demande RGPD) : <input name="siren" placeholder="SIREN ou EE:12345678" maxLength={30} required /></label>

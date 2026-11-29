@@ -1,6 +1,8 @@
 'use server';
 
 import { isKind } from './kinds';
+import { checkPassword, currentUser, endSession, hashPassword, isAdminEmail, startSession } from './auth';
+import { createUser, findUserByEmail } from './store';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -44,6 +46,7 @@ export async function submitListing(fd: FormData): Promise<void> {
     founded: int(fd, 'founded'),
     reason: str(fd, 'reason', 200) || null,
     kind: isKind(str(fd, 'kind', 20)) ? str(fd, 'kind', 20) : 'sale',
+    user_id: (await currentUser())?.id ?? null,
     contact_name: str(fd, 'contact_name', 120),
     contact_email: str(fd, 'contact_email', 200),
   };
@@ -87,6 +90,8 @@ export async function submitInquiry(fd: FormData): Promise<void> {
 const hash = (s: string) => createHash('sha256').update(s).digest();
 
 export async function isAdmin(): Promise<boolean> {
+  // Back-office : compte administrateur connecté, ou jeton saisi sur la page d'administration.
+  if ((await currentUser())?.is_admin) return true;
   const token = process.env.ADMIN_TOKEN;
   const c = (await cookies()).get('sd_admin')?.value;
   if (!token || !c) return false;
@@ -223,4 +228,50 @@ export async function subscribeAlert(fd: FormData): Promise<void> {
   const d = t5(locale).alert;
   await sendMail(email, d.confirmSubject, `${d.confirmBody}\n\n${SITE_URL}/api/alerts?c=${token}\n\n${d.unsub} ${SITE_URL}/api/alerts?u=${token}`);
   redirect(`${back}?alert=pending#alert`);
+}
+
+// --- Comptes utilisateurs ---
+
+export async function registerAccount(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const back = href(locale, 'account');
+  if (str(fd, 'website')) redirect(back);
+  const email = str(fd, 'email', 200).toLowerCase();
+  const name = str(fd, 'name', 120);
+  const password = String(fd.get('password') || '');
+  if (!isEmail(email) || name.length < 2 || password.length < 10 || password.length > 200 || fd.get('consent') !== 'on') redirect(`${back}?error=form#register`);
+  // Une adresse du back-office ne peut être activée qu'avec le jeton administrateur (pas d'usurpation possible).
+  let admin = false;
+  if (isAdminEmail(email)) {
+    const token = process.env.ADMIN_TOKEN;
+    const code = str(fd, 'code', 200);
+    if (!token || !timingSafeEqual(hash(code), hash(token))) redirect(`${back}?error=code#register`);
+    admin = true;
+  }
+  const id = await createUser(email, name, hashPassword(password), admin);
+  if (!id) redirect(`${back}?error=exists#login`);
+  await startSession(id!);
+  redirect(back);
+}
+
+export async function loginAccount(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const back = href(locale, 'account');
+  const email = str(fd, 'email', 200).toLowerCase();
+  const password = String(fd.get('password') || '').slice(0, 200);
+  const u = isEmail(email) ? await findUserByEmail(email) : null;
+  // Même délai et même message que l'adresse existe ou non.
+  await new Promise((r) => setTimeout(r, 400));
+  if (!u || !checkPassword(password, u.pass_hash)) redirect(`${back}?error=login#login`);
+  await startSession(u!.id);
+  redirect(back);
+}
+
+export async function logoutAccount(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  await endSession();
+  redirect(href(locale, 'account'));
 }

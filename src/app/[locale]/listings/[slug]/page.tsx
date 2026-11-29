@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { abs, formatEur, href, isLocale, Locale } from '@/lib/i18n';
 import { t } from '@/lib/dict';
 import { countryName, countrySlug, isSector, sectorName, sectorSlug } from '@/lib/taxonomy';
-import { getListing } from '@/lib/store';
+import { countView, getListing } from '@/lib/store';
 import { sourceById } from '@/lib/sources';
 import { submitInquiry } from '@/lib/actions';
 import { Breadcrumbs, JsonLd } from '@/components/ui';
@@ -29,6 +29,7 @@ export default async function ListingPage({ params, searchParams }: P) {
   const sp = await searchParams;
   const l = await getListing(slug);
   if (!l) notFound();
+  void countView(l.id).catch(() => {});
   const d = t(locale);
   const source = sourceById(l.source_id);
   const country = countryName(l.country, locale);

@@ -96,5 +96,12 @@
     "de": "datenschutz",
     "es": "privacidad",
     "it": "privacy"
+  },
+  "account": {
+    "fr": "compte",
+    "en": "account",
+    "de": "konto",
+    "es": "cuenta",
+    "it": "account"
   }
 }
