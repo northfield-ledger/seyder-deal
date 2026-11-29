@@ -279,3 +279,15 @@ a { color: var(--ink); }
 .table th, .table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
 .table th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+
+fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 16px; display: grid; gap: 12px; }
+legend { font-weight: 700; padding: 0 6px; }
+.offer-doc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 32px; line-height: 1.55; }
+.offer-doc h2 { text-align: center; margin: 24px 0; }
+.offer-doc h3 { margin: 24px 0 6px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.offer-doc .todo { color: #b42318; }
+@media print {
+  .site-header, .site-footer, .nudge, .consent, .noprint, .demo { display: none !important; }
+  body { background: #fff; }
+  .offer-doc { border: 0; padding: 0; }
+}

@@ -103,5 +103,12 @@
     "de": "konto",
     "es": "cuenta",
     "it": "account"
+  },
+  "offer": {
+    "fr": "offre-de-reprise",
+    "en": "takeover-offer",
+    "de": "uebernahmeangebot",
+    "es": "oferta-de-adquisicion",
+    "it": "offerta-di-acquisizione"
   }
 }

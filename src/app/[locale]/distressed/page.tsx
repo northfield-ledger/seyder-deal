@@ -71,6 +71,7 @@ export default async function Distressed({ params, searchParams }: P) {
     <div className="wrap section">
       <h1>{d.title}</h1>
       <p className="lead">{d.intro}</p>
+      {locale === 'fr' && <p><Link className="link-strong" href={href(locale, 'offer')}>Préparer une offre de reprise conforme à l’article L. 642-2 →</Link></p>}
       <p className="muted small">{d.warn}</p>
       {!o.total ? (
         <p className="empty">{d.empty}</p>
