@@ -145,3 +145,14 @@ create table if not exists sessions (
 alter table listings add column if not exists user_id bigint references users(id) on delete set null;
 alter table listings add column if not exists views integer not null default 0;
 create index if not exists listings_user_idx on listings (user_id);
+
+-- Favoris et dossiers de suivi : annonces et sociétés en procédure suivies par un compte, avec étape et note privée.
+create table if not exists favorites (
+  user_id    bigint not null references users(id) on delete cascade,
+  kind       text not null check (kind in ('listing', 'company')),
+  ref        text not null,
+  stage      text not null default 'watch',
+  note       text,
+  created_at timestamptz not null default now(),
+  primary key (user_id, kind, ref)
+);

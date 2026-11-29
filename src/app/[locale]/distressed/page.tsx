@@ -7,6 +7,8 @@ import { countryName, isSector, SECTOR_KEYS, sectorName } from '@/lib/taxonomy';
 import { subscribeAlert } from '@/lib/actions';
 import { fmtDate } from '@/components/prices';
 import { ProcTable } from '@/components/proc';
+import { currentUser } from '@/lib/auth';
+import { favSet } from '@/lib/favs';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,6 +69,8 @@ export default async function Distressed({ params, searchParams }: P) {
     return s ? `${base}?${s}` : base;
   };
   const pages = Math.ceil(res.total / PROC_PAGE);
+  const user = await currentUser();
+  const favs = user ? await favSet(user.id, 'company') : new Set<string>();
   return (
     <div className="wrap section">
       <h1>{d.title}</h1>
@@ -151,7 +155,7 @@ export default async function Distressed({ params, searchParams }: P) {
             {f.filtered && <Link href={base}>{d.filters.reset}</Link>}
           </form>
           <h2>{f.filtered ? d.results(res.total) : d.operating}</h2>
-          <ProcTable rows={res.rows} locale={locale} withDept />
+          <ProcTable rows={res.rows} locale={locale} withDept follow={{ favs, back: qs(f.page) }} />
           {pages > 1 && (
             <p className="cta-row">
               {f.page > 1 && <Link className="btn small ghost" href={qs(f.page - 1)} rel="prev">← {d.prev}</Link>}

@@ -291,3 +291,11 @@ legend { font-weight: 700; padding: 0 6px; }
   body { background: #fff; }
   .offer-doc { border: 0; padding: 0; }
 }
+
+.dossiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin: 12px 0 32px; }
+.dossier { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #fff; }
+.dossier h3 { margin: 0 0 4px; }
+.form.compact { gap: 8px; margin: 8px 0; }
+.linklike { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; opacity: .7; }
+.ticks { padding-left: 20px; margin: 8px 0 20px; }
+.ticks li { margin: 4px 0; }

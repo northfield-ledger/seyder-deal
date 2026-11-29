@@ -6,6 +6,11 @@ import { isCountry, isSector } from '@/lib/taxonomy';
 import { MAX_PRICE_EUR, searchListings } from '@/lib/store';
 import { isKind } from '@/lib/kinds';
 import { ListingGrid, SearchForm } from '@/components/ui';
+import { ProcTable } from '@/components/proc';
+import { procOverview } from '@/lib/bodacc';
+import { currentUser } from '@/lib/auth';
+import { favSet } from '@/lib/favs';
+import { t5 } from '@/lib/dict5';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,6 +48,9 @@ export default async function Listings({ params, searchParams }: P) {
     offset: (page - 1) * PER_PAGE,
   });
   const pages = Math.ceil(total / PER_PAGE);
+  const proc = total === 0 ? await procOverview().catch(() => null) : null;
+  const user = proc ? await currentUser() : null;
+  const favs = user ? await favSet(user.id, 'company') : new Set<string>();
   const qs = (p: number) => {
     const u = new URLSearchParams();
     for (const k of ['q', 'country', 'sector', 'max'] as const) if (sp[k]) u.set(k, sp[k]!);
@@ -56,6 +64,14 @@ export default async function Listings({ params, searchParams }: P) {
       <SearchForm locale={locale} values={sp} compact />
       <p className="muted">{d.results(total)}</p>
       <ListingGrid items={items} locale={locale} />
+      {total === 0 && proc && proc.recent.length > 0 && (
+        <section style={{ marginTop: 32 }}>
+          <h2>{t5(locale).operating}</h2>
+          <p className="muted small">{t5(locale).warn}</p>
+          <ProcTable rows={proc.recent.slice(0, 15)} locale={locale} withDept follow={{ favs, back: href(locale, 'listings') }} />
+          <p><Link className="btn ghost" href={href(locale, 'distressed')}>{t5(locale).title} →</Link></p>
+        </section>
+      )}
       {pages > 1 && (
         <nav className="pager" aria-label="Pagination">
           {page > 1 && <Link href={qs(page - 1)} rel="prev">←</Link>}

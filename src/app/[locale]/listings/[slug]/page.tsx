@@ -5,6 +5,10 @@ import { abs, formatEur, href, isLocale, Locale } from '@/lib/i18n';
 import { t } from '@/lib/dict';
 import { countryName, countrySlug, isSector, sectorName, sectorSlug } from '@/lib/taxonomy';
 import { countView, getListing } from '@/lib/store';
+import { currentUser } from '@/lib/auth';
+import { favSet } from '@/lib/favs';
+import { tf } from '@/lib/dict-fav';
+import { toggleFavorite } from '@/lib/actions';
 import { sourceById } from '@/lib/sources';
 import { submitInquiry } from '@/lib/actions';
 import { Breadcrumbs, JsonLd } from '@/components/ui';
@@ -31,6 +35,9 @@ export default async function ListingPage({ params, searchParams }: P) {
   if (!l) notFound();
   void countView(l.id).catch(() => {});
   const d = t(locale);
+  const f = tf(locale);
+  const user = await currentUser();
+  const isFav = user ? (await favSet(user.id, 'listing')).has(String(l.id)) : false;
   const source = sourceById(l.source_id);
   const country = countryName(l.country, locale);
   const facts: [string, string | null][] = [
@@ -55,6 +62,10 @@ export default async function ListingPage({ params, searchParams }: P) {
         <article>
           <p className="muted">{l.origin === 'partner' && source ? d.partnerBadge(source.name) : d.directBadge}</p>
           <h1 lang={l.lang}>{l.title}</h1>
+          <form action={toggleFavorite}>
+            <input type="hidden" name="locale" value={locale} /><input type="hidden" name="kind" value="listing" /><input type="hidden" name="ref" value={String(l.id)} /><input type="hidden" name="back" value={href(locale, 'listings', l.slug)} />
+            <button className={`btn small ${isFav ? '' : 'ghost'}`} type="submit" title={f.followTitle}>{isFav ? `★ ${f.following}` : `☆ ${f.follow}`}</button>
+          </form>
           {l.lang !== locale && <p className="muted small">{d.originalLang}</p>}
           <p className="lead" lang={l.lang}>{l.summary}</p>
           {l.description && (

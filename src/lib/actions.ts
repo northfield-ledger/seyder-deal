@@ -2,6 +2,7 @@
 
 import { isKind } from './kinds';
 import { checkPassword, currentUser, endSession, hashPassword, isAdminEmail, startSession } from './auth';
+import { isStage, toggleFav, updateFav } from './favs';
 import { createUser, findUserByEmail } from './store';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -274,4 +275,34 @@ export async function logoutAccount(fd: FormData): Promise<void> {
   const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
   await endSession();
   redirect(href(locale, 'account'));
+}
+
+// --- Favoris et dossiers ---
+
+function safeBack(fd: FormData, locale: Locale): string {
+  const b = str(fd, 'back', 300);
+  return /^\/[a-z]{2}(\/[^\s]*)?$/.test(b) && !b.includes('//') ? b : href(locale, 'account');
+}
+
+export async function toggleFavorite(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const kind = str(fd, 'kind', 10);
+  const ref = str(fd, 'ref', 40);
+  const user = await currentUser();
+  if (!user) redirect(`${href(locale, 'account')}?why=follow#register`);
+  if ((kind === 'listing' || kind === 'company') && /^[A-Za-z0-9._-]{1,40}$/.test(ref)) await toggleFav(user!.id, kind, ref);
+  redirect(safeBack(fd, locale));
+}
+
+export async function saveDossier(fd: FormData): Promise<void> {
+  const localeRaw = str(fd, 'locale', 5);
+  const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
+  const user = await currentUser();
+  if (!user) redirect(href(locale, 'account'));
+  const kind = str(fd, 'kind', 10);
+  const ref = str(fd, 'ref', 40);
+  const stage = str(fd, 'stage', 20);
+  if ((kind === 'listing' || kind === 'company') && isStage(stage)) await updateFav(user!.id, kind, ref, stage, str(fd, 'note', 4000));
+  redirect(`${href(locale, 'account')}#d-${ref}`);
 }

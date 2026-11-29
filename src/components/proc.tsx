@@ -4,6 +4,8 @@ import { countryName, sectorName } from '@/lib/taxonomy';
 import type { Fin, ProcRow } from '@/lib/bodacc';
 import { nafLabel } from '@/lib/naf';
 import { fmtDate } from '@/components/prices';
+import { toggleFavorite } from '@/lib/actions';
+import { tf } from '@/lib/dict-fav';
 
 function eur(n: number | null, locale: Locale): string {
   if (n == null) return '';
@@ -25,12 +27,13 @@ function Accounts({ fin, locale }: { fin: Fin[] | null; locale: Locale }) {
   );
 }
 
-export function ProcTable({ rows, locale, withDept = false }: { rows: ProcRow[]; locale: Locale; withDept?: boolean }) {
+export function ProcTable({ rows, locale, withDept = false, follow }: { rows: ProcRow[]; locale: Locale; withDept?: boolean; follow?: { favs: Set<string>; back: string } }) {
   const d = t5(locale);
+  const f = tf(locale);
   return (
     <div className="table-wrap">
       <table className="data">
-        <thead><tr><th>{d.company}</th><th>{d.procedure}</th><th>{d.accounts}</th><th className="num">{d.staff}</th><th>{d.date}</th><th></th></tr></thead>
+        <thead><tr><th>{d.company}</th><th>{d.procedure}</th><th>{d.accounts}</th><th className="num">{d.staff}</th><th>{d.date}</th><th></th>{follow && <th></th>}</tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.siren}>
@@ -40,6 +43,14 @@ export function ProcTable({ rows, locale, withDept = false }: { rows: ProcRow[];
               <td className="num">{r.country === 'FR' ? staffLabel(r.staff, locale) : ''}</td>
               <td className="nowrap">{fmtDate(r.pub_date, locale)}</td>
               <td className="nowrap">{r.url ? <a href={r.url} rel="noopener nofollow" target="_blank">{d.notice} ↗</a> : null}</td>
+              {follow && (
+                <td className="nowrap">
+                  <form action={toggleFavorite}>
+                    <input type="hidden" name="locale" value={locale} /><input type="hidden" name="kind" value="company" /><input type="hidden" name="ref" value={r.siren} /><input type="hidden" name="back" value={follow.back} />
+                    <button className={`btn small ${follow.favs.has(r.siren) ? '' : 'ghost'}`} type="submit" title={f.followTitle}>{follow.favs.has(r.siren) ? `★ ${f.following}` : `☆ ${f.follow}`}</button>
+                  </form>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
