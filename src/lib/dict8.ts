@@ -1,4 +1,5 @@
-import type { Locale } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
 const fr = {
   nav: 'Mon compte',
@@ -15,7 +16,7 @@ const fr = {
   admin: 'Back-office',
   errors: { form: 'Vérifiez le nom, l’e-mail et le mot de passe (10 caractères minimum).', code: "Cette adresse est réservée à l'équipe : code d'activation incorrect.", exists: 'Un compte existe déjà avec cette adresse. Connectez-vous.', login: 'E-mail ou mot de passe incorrect.' } as Record<string, string>,
 };
-type D8 = typeof fr;
+export type D8 = typeof fr;
 const en: D8 = {
   nav: 'My account', title: 'My account',
   meta: 'Create a free account to post listings and track their visits.',
@@ -72,5 +73,5 @@ const it: D8 = {
   admin: 'Back office',
   errors: { form: 'Controlla nome, e-mail e password (almeno 10 caratteri).', code: 'Questo indirizzo è riservato al team: codice di attivazione errato.', exists: 'Esiste già un account con questo indirizzo. Accedi.', login: 'E-mail o password errati.' },
 };
-const all: Record<Locale, D8> = { fr, en, de, es, it };
-export const t8 = (locale: Locale) => all[locale];
+const all: Record<CoreLocale, D8> = { fr, en, de, es, it };
+export const t8 = (locale: Locale): D8 => pick(all, locale, 'dict8');

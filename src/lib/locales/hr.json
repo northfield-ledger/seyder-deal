@@ -1,0 +1,22 @@
+{
+  "name": "Hrvatski",
+  "ready": true,
+  "segments": {
+    "listings": "tvrtke-na-prodaju",
+    "sell": "prodaja-tvrtke",
+    "countries": "drzave",
+    "sectors": "djelatnosti",
+    "sources": "platforme",
+    "blog": "blog",
+    "legal": "impresum",
+    "valuation": "procjena-vrijednosti-tvrtke",
+    "confidential": "povjerljive-transakcije",
+    "prices": "prodajne-cijene",
+    "partners": "partneri",
+    "distressed": "tvrtke-u-stecaju",
+    "tools": "kalkulatori",
+    "privacy": "privatnost",
+    "account": "korisnicki-racun",
+    "offer": "ponuda-za-preuzimanje"
+  }
+}

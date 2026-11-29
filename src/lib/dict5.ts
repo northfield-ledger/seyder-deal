@@ -1,4 +1,5 @@
-import type { Locale } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
 const fr = {
   eu: { title: "Autres pays de l'Union européenne", text: "France, Lettonie et Estonie sont couvertes ici à partir des registres officiels en données ouvertes. Pour les autres pays, la recherche officielle interconnectée des registres d'insolvabilité est gratuite sur le portail e-Justice européen.", search: 'Recherche européenne officielle (e-Justice)', registers: 'Registres nationaux, pays par pays' },
@@ -35,7 +36,7 @@ const fr = {
   cta: 'Vous étudiez une reprise de plus de 5 M€ ? Parlons-en',
   staffLabels: { none: 'non renseigné', s0: '0', s1: '1 à 2', s3: '3 à 5', s6: '6 à 9', s10: '10 à 19', s20: '20 à 49', s50: '50 à 99', s100: '100 à 249', s250: '250 et plus' },
 };
-type D5 = typeof fr;
+export type D5 = typeof fr;
 
 const en: D5 = {
   eu: { title: 'Other European Union countries', text: 'France, Latvia and Estonia are covered here from official open-data registers. For other countries, the official interconnected search of national insolvency registers is free on the European e-Justice Portal.', search: 'Official European search (e-Justice)', registers: 'National registers, country by country' },
@@ -181,14 +182,14 @@ const it: D5 = {
   staffLabels: { none: 'non indicato', s0: '0', s1: '1-2', s3: '3-5', s6: '6-9', s10: '10-19', s20: '20-49', s50: '50-99', s100: '100-249', s250: '250 e oltre' },
 };
 
-const all: Record<Locale, D5> = { fr, en, de, es, it };
+const all: Record<CoreLocale, D5> = { fr, en, de, es, it };
 export function t5(locale: Locale): D5 {
-  return all[locale];
+  return pick(all, locale, 'dict5');
 }
 
 const STAFF: Record<string, keyof D5['staffLabels']> = { NN: 's0', '00': 's0', '01': 's1', '02': 's3', '03': 's6', '11': 's10', '12': 's20', '21': 's50', '22': 's100', '31': 's100', '32': 's250', '41': 's250', '42': 's250', '51': 's250', '52': 's250', '53': 's250' };
 export function staffLabel(code: string | null, locale: Locale): string {
-  return all[locale].staffLabels[STAFF[code || ''] || 'none'];
+  return t5(locale).staffLabels[STAFF[code || ''] || 'none'];
 }
 
 import { SITE_URL, isLocale, href as _href } from './i18n';
@@ -196,7 +197,7 @@ import { SITE_URL, isLocale, href as _href } from './i18n';
 /** Corps du mail d'alerte : texte brut, une société par bloc, lien vers l'avis officiel. */
 export function alertDigest(localeRaw: string, rows: { name: string; kind: 'rj' | 'sv' | 'lj' | 'bk' | 'rs'; city: string | null; dept: string | null; pub_date: string | null; url: string | null }[], token: string): { subject: string; text: string } {
   const locale: Locale = isLocale(localeRaw) ? localeRaw : 'en';
-  const d = all[locale];
+  const d = t5(locale);
   const lines = rows.map((r) => `${r.name}\n${d.kinds[r.kind]} · ${r.city || ''}${r.dept ? ` (${r.dept})` : ''} · ${r.pub_date}\n${r.url || ''}`);
   const text = `${lines.join('\n\n')}\n\n${SITE_URL}${_href(locale, 'distressed')}\n\n${d.warn}\n\n${d.alert.unsub} ${SITE_URL}/api/alerts?u=${token}`;
   return { subject: `Seyder Deal : ${d.alert.digestSubject(rows.length)}`, text };

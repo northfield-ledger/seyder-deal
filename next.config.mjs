@@ -1,6 +1,15 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const segments = JSON.parse(readFileSync(new URL('./segments.json', import.meta.url), 'utf8'));
+
+// Langues supplémentaires : segments traduits dans src/lib/locales/<code>.json, servis seulement si "ready": true.
+const dir = new URL('./src/lib/locales/', import.meta.url);
+for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+  const meta = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+  if (!meta.ready) continue;
+  const code = f.replace('.json', '');
+  for (const internal of Object.keys(segments)) segments[internal][code] = (meta.segments || {})[internal] || segments[internal].en;
+}
 
 // URL localisées (/fr/annonces) servies par les routes internes (/fr/listings).
 const rewrites = [];

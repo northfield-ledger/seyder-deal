@@ -1,4 +1,5 @@
-import type { Locale } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
 const fr = {
   nav: 'Courtiers et cabinets',
@@ -7,7 +8,7 @@ const fr = {
   lead: 'Un fichier, tous vos mandats en ligne. Gratuit, sans commission, sans exclusivité.',
   points: [
     ['Vos contacts restent les vôtres', 'Chaque demande d\'acquéreur vous est transmise par e-mail. Nous ne contactons jamais vos cédants.'],
-    ['Cinq langues, 28 pays', 'Vos annonces sont visibles par des repreneurs français, allemands, espagnols, italiens et anglophones.'],
+    ["22 langues, 28 pays", "Les repreneurs de 28 pays voient vos annonces dans leur langue."],
     ['Relecture avant publication', 'Chaque dépôt est relu par notre équipe. Vous retirez une annonce quand vous voulez, sur simple e-mail.'],
   ],
   howTitle: 'Format du fichier',
@@ -27,7 +28,7 @@ const fr = {
   error: 'Vérifiez le nom, l\'e-mail, le pays et le fichier (CSV, 2,5 Mo maximum).',
   errorEmpty: 'Aucune ligne exploitable. Vérifiez la ligne d\'en-tête : une colonne « title » ou « titre » est nécessaire.',
 };
-type D4 = typeof fr;
+export type D4 = typeof fr;
 
 const en: D4 = {
   nav: 'Brokers and advisors',
@@ -36,7 +37,7 @@ const en: D4 = {
   lead: 'One file, all your mandates online. Free, no commission, no exclusivity.',
   points: [
     ['Your leads stay yours', 'Every buyer enquiry is forwarded to you by email. We never contact your sellers.'],
-    ['Five languages, 28 countries', 'Your listings are seen by French, German, Spanish, Italian and English-speaking buyers.'],
+    ["22 languages, 28 countries", "Buyers in 28 countries see your listings in their own language."],
     ['Reviewed before going live', 'Every upload is reviewed by our team. You can withdraw a listing at any time with a single email.'],
   ],
   howTitle: 'File format',
@@ -64,7 +65,7 @@ const de: D4 = {
   lead: 'Eine Datei, alle Mandate online. Kostenlos, ohne Provision, ohne Exklusivität.',
   points: [
     ['Ihre Kontakte bleiben Ihre Kontakte', 'Jede Käuferanfrage wird per E-Mail an Sie weitergeleitet. Wir kontaktieren Ihre Verkäufer nicht.'],
-    ['Fünf Sprachen, 28 Länder', 'Ihre Inserate werden von deutsch-, französisch-, spanisch-, italienisch- und englischsprachigen Käufern gesehen.'],
+    ["22 Sprachen, 28 Länder", "Käufer in 28 Ländern sehen Ihre Inserate in ihrer eigenen Sprache."],
     ['Prüfung vor Veröffentlichung', 'Jeder Upload wird von unserem Team geprüft. Ein Inserat ziehen Sie jederzeit per E-Mail zurück.'],
   ],
   howTitle: 'Dateiformat',
@@ -92,7 +93,7 @@ const es: D4 = {
   lead: 'Un archivo, todos sus mandatos en línea. Gratis, sin comisión, sin exclusividad.',
   points: [
     ['Sus contactos siguen siendo suyos', 'Cada solicitud de un comprador se le reenvía por correo. Nunca contactamos a sus vendedores.'],
-    ['Cinco idiomas, 28 países', 'Sus anuncios los ven compradores de habla española, francesa, alemana, italiana e inglesa.'],
+    ["22 idiomas, 28 países", "Compradores de 28 países ven sus anuncios en su propio idioma."],
     ['Revisión antes de publicar', 'Nuestro equipo revisa cada envío. Puede retirar un anuncio cuando quiera con un simple correo.'],
   ],
   howTitle: 'Formato del archivo',
@@ -120,7 +121,7 @@ const it: D4 = {
   lead: 'Un file, tutti i mandati online. Gratis, senza commissioni, senza esclusiva.',
   points: [
     ['I vostri contatti restano vostri', 'Ogni richiesta di un acquirente vi viene inoltrata via e-mail. Non contattiamo mai i vostri venditori.'],
-    ['Cinque lingue, 28 paesi', 'Gli annunci sono visti da acquirenti di lingua italiana, francese, tedesca, spagnola e inglese.'],
+    ["22 lingue, 28 paesi", "Gli acquirenti di 28 paesi vedono gli annunci nella propria lingua."],
     ['Verifica prima della pubblicazione', 'Ogni caricamento è verificato dal nostro team. Potete ritirare un annuncio in qualsiasi momento con una e-mail.'],
   ],
   howTitle: 'Formato del file',
@@ -141,7 +142,7 @@ const it: D4 = {
   errorEmpty: 'Nessuna riga utilizzabile. Controllate la riga di intestazione: serve una colonna «title» o «titolo».',
 };
 
-const all: Record<Locale, D4> = { fr, en, de, es, it };
+const all: Record<CoreLocale, D4> = { fr, en, de, es, it };
 export function t4(locale: Locale): D4 {
-  return all[locale];
+  return pick(all, locale, 'dict4');
 }

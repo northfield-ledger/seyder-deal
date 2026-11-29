@@ -1,0 +1,22 @@
+{
+  "name": "Svenska",
+  "ready": true,
+  "segments": {
+    "listings": "foretag-till-salu",
+    "sell": "salja-foretag",
+    "countries": "lander",
+    "sectors": "branscher",
+    "sources": "plattformar",
+    "blog": "blogg",
+    "legal": "juridisk-information",
+    "valuation": "foretagsvardering",
+    "confidential": "konfidentiella-affarer",
+    "prices": "forsaljningspriser",
+    "partners": "foretagsmaklare",
+    "distressed": "foretag-i-konkurs",
+    "tools": "kalkylatorer",
+    "privacy": "integritetspolicy",
+    "account": "konto",
+    "offer": "anbud-pa-konkursbo"
+  }
+}

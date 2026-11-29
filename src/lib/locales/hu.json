@@ -1,0 +1,22 @@
+{
+  "name": "Magyar",
+  "ready": true,
+  "segments": {
+    "listings": "elado-cegek",
+    "sell": "ceg-eladas",
+    "countries": "orszagok",
+    "sectors": "agazatok",
+    "sources": "platformok",
+    "blog": "blog",
+    "legal": "impresszum",
+    "valuation": "cegertekeles",
+    "confidential": "bizalmas-ugyletek",
+    "prices": "eladasi-arak",
+    "partners": "partnerek",
+    "distressed": "felszamolas-alatt-allo-cegek",
+    "tools": "kalkulatorok",
+    "privacy": "adatvedelem",
+    "account": "fiok",
+    "offer": "veteli-ajanlat"
+  }
+}

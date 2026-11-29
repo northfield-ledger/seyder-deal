@@ -28,7 +28,7 @@ function load() {
 }
 
 /** Mesure d'audience soumise au consentement : rien n'est chargé chez Google avant un clic sur « Accepter ». */
-export function Consent({ locale }: { locale: string }) {
+export function Consent({ locale, text }: { locale: string; text?: [string, string, string] }) {
   const [ask, setAsk] = useState(false);
   useEffect(() => {
     if (location.pathname.includes('/admin')) return;
@@ -43,7 +43,7 @@ export function Consent({ locale }: { locale: string }) {
     if (yes) load();
   };
   if (!ask) return null;
-  const [msg, ok, no] = TEXT[locale] || TEXT.en;
+  const [msg, ok, no] = TEXT[locale] || text || TEXT.en;
   return (
     <aside className="consent" role="dialog" aria-label="Cookies">
       <p>{msg}</p>

@@ -11,6 +11,7 @@ import { TOOL_SLUGS, toolsFor } from '@/lib/tools';
 import { PRIVACY } from '@/lib/privacy';
 import { Nudge } from '@/components/nudge';
 import { Consent } from '@/components/consent';
+import { packOf } from '@/lib/packs';
 import { t8 } from '@/lib/dict8';
 import { t5 } from '@/lib/dict5';
 import { DEMO_MODE } from '@/lib/store';
@@ -59,7 +60,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         </header>
         <main>{children}</main>
         <Nudge title={t5(locale).alert.title} cta={t5(locale).alert.submit} url={href(locale, 'distressed')} />
-        <Consent locale={locale} />
+        <Consent locale={locale} text={packOf(locale).misc?.consent as [string, string, string] | undefined} />
         <footer className="site-footer">
           <div className="wrap foot">
             <p>{d.footer}</p>

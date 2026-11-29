@@ -1,0 +1,22 @@
+{
+  "name": "Lietuvių",
+  "ready": true,
+  "segments": {
+    "listings": "parduodamas-verslas",
+    "sell": "parduoti-versla",
+    "countries": "salys",
+    "sectors": "sektoriai",
+    "sources": "platformos",
+    "blog": "tinklarastis",
+    "legal": "teisine-informacija",
+    "valuation": "verslo-vertinimas",
+    "confidential": "konfidencialus-sandoriai",
+    "prices": "verslo-pardavimo-kainos",
+    "partners": "partneriai",
+    "distressed": "bankrutuojancios-imones",
+    "tools": "skaiciuokles",
+    "privacy": "privatumo-politika",
+    "account": "paskyra",
+    "offer": "pasiulymas-isigyti-imone"
+  }
+}

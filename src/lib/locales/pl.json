@@ -1,0 +1,22 @@
+{
+  "name": "Polski",
+  "ready": true,
+  "segments": {
+    "listings": "firmy-na-sprzedaz",
+    "sell": "sprzedaz-firmy",
+    "countries": "kraje",
+    "sectors": "branze",
+    "sources": "platformy",
+    "blog": "blog",
+    "legal": "nota-prawna",
+    "valuation": "wycena-firmy",
+    "confidential": "transakcje-poufne",
+    "prices": "ceny-sprzedazy-firm",
+    "partners": "partnerzy",
+    "distressed": "firmy-w-upadlosci",
+    "tools": "kalkulatory",
+    "privacy": "polityka-prywatnosci",
+    "account": "konto",
+    "offer": "oferta-przejecia"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Slovenščina",
+  "ready": true,
+  "segments": {
+    "listings": "podjetja-naprodaj",
+    "sell": "prodaja-podjetja",
+    "countries": "drzave",
+    "sectors": "panoge",
+    "sources": "platforme",
+    "blog": "blog",
+    "legal": "pravno-obvestilo",
+    "valuation": "vrednotenje-podjetja",
+    "confidential": "zaupni-posli",
+    "prices": "prodajne-cene",
+    "partners": "partnerji",
+    "distressed": "podjetja-v-stecaju",
+    "tools": "kalkulatorji",
+    "privacy": "zasebnost",
+    "account": "racun",
+    "offer": "ponudba-za-prevzem"
+  }
+}

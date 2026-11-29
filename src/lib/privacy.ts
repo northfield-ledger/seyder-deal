@@ -1,10 +1,12 @@
-import type { Locale } from './i18n';
+import { coreLocales, extraLocales } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
-type Doc = { title: string; meta: string; updated: string; sections: [string, string[]][] };
+export type Doc = { title: string; meta: string; updated: string; sections: [string, string[]][] };
 const C = 'contact@seyder-partners.com';
 const WHO = 'SEYDER PARTNERS, SAS, 57 boulevard Pereire, 75017 Paris, France';
 
-export const PRIVACY: Record<Locale, Doc> = {
+const PRIVACY_CORE: Record<CoreLocale, Doc> = {
   fr: {
     title: 'Confidentialité',
     meta: 'Politique de confidentialité de Seyder Deal : données collectées, finalités, durées de conservation, droits RGPD, données publiques réutilisées et demande de retrait.',
@@ -236,3 +238,5 @@ export const PRIVACY: Record<Locale, Doc> = {
     ],
   },
 };
+
+export const PRIVACY = Object.fromEntries([...coreLocales, ...extraLocales].map((l) => [l, pick(PRIVACY_CORE, l, 'privacy')])) as Record<Locale, Doc>;

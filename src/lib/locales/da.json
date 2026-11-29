@@ -1,0 +1,22 @@
+{
+  "name": "Dansk",
+  "ready": true,
+  "segments": {
+    "listings": "virksomheder-til-salg",
+    "sell": "saelg-virksomhed",
+    "countries": "lande",
+    "sectors": "brancher",
+    "sources": "platforme",
+    "blog": "blog",
+    "legal": "juridiske-oplysninger",
+    "valuation": "vaerdiansaettelse-af-virksomhed",
+    "confidential": "fortrolige-handler",
+    "prices": "salgspriser",
+    "partners": "partnere",
+    "distressed": "virksomheder-i-konkurs",
+    "tools": "beregnere",
+    "privacy": "privatlivspolitik",
+    "account": "konto",
+    "offer": "koebstilbud"
+  }
+}

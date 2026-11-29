@@ -1,4 +1,5 @@
-import type { Locale } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
 const fr = {
   follow: 'Suivre', following: 'Suivi', followTitle: 'Ajouter à mes dossiers',
@@ -61,5 +62,6 @@ const it: D = {
   benefits: ['Seguire aziende in difficoltà e annunci', 'Un dossier per ogni target: fase, note private, lettura dei bilanci', 'Preparare un’offerta di acquisizione precompilata', 'Pubblicare i tuoi annunci e seguire visite e richieste'],
   benefitsTitle: 'Cosa ti offre l’account',
 };
-const all: Record<Locale, D> = { fr, en, de, es, it };
-export const tf = (l: Locale): D => all[l];
+const all: Record<CoreLocale, D> = { fr, en, de, es, it };
+export const tf = (l: Locale): D => pick(all, l, 'fav');
+export type DFav = D;

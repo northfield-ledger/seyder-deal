@@ -1,0 +1,22 @@
+{
+  "name": "Čeština",
+  "ready": true,
+  "segments": {
+    "listings": "firmy-na-prodej",
+    "sell": "prodat-firmu",
+    "countries": "zeme",
+    "sectors": "obory",
+    "sources": "platformy",
+    "blog": "blog",
+    "legal": "pravni-informace",
+    "valuation": "oceneni-firmy",
+    "confidential": "duverne-transakce",
+    "prices": "prodejni-ceny-firem",
+    "partners": "partneri",
+    "distressed": "firmy-v-insolvenci",
+    "tools": "kalkulacky",
+    "privacy": "ochrana-osobnich-udaju",
+    "account": "ucet",
+    "offer": "nabidka-prevzeti"
+  }
+}

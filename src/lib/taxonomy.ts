@@ -1,4 +1,5 @@
-import { Locale, locales, slugify } from './i18n';
+import { CoreLocale, isCore, Locale, locales, slugify, slugOr } from './i18n';
+import { packOf } from './packs';
 
 /** Pays couverts : les 27 États membres de l'UE et le Royaume-Uni (codes ISO 3166-1 alpha-2). */
 export const EU_COUNTRIES = [
@@ -16,7 +17,7 @@ export function countryName(code: string, locale: Locale): string {
 }
 
 export function countrySlug(code: string, locale: Locale): string {
-  return slugify(countryName(code, locale));
+  return slugOr(countryName(code, locale), countryName(code, 'en'));
 }
 
 export function countryFromSlug(slug: string, locale: Locale): Country | null {
@@ -42,7 +43,7 @@ export const SECTORS = {
   food: { fr: 'Agroalimentaire', en: 'Food and beverage', de: 'Lebensmittel', es: 'Alimentación', it: 'Alimentare' },
   crafts: { fr: 'Artisanat', en: 'Crafts and trades', de: 'Handwerk', es: 'Oficios', it: 'Artigianato' },
   other: { fr: 'Autres activités', en: 'Other', de: 'Sonstige', es: 'Otros', it: 'Altro' },
-} as const satisfies Record<string, Record<Locale, string>>;
+} as const satisfies Record<string, Record<CoreLocale, string>>;
 
 export type Sector = keyof typeof SECTORS;
 export const SECTOR_KEYS = Object.keys(SECTORS) as Sector[];
@@ -52,11 +53,12 @@ export function isSector(v: string): v is Sector {
 }
 
 export function sectorName(key: string, locale: Locale): string {
-  return isSector(key) ? SECTORS[key][locale] : key;
+  if (!isSector(key)) return key;
+  return isCore(locale) ? SECTORS[key][locale] : packOf(locale).sectors?.[key] || SECTORS[key].en;
 }
 
 export function sectorSlug(key: Sector, locale: Locale): string {
-  return slugify(SECTORS[key][locale]);
+  return slugOr(sectorName(key, locale), SECTORS[key].en);
 }
 
 export function sectorFromSlug(slug: string, locale: Locale): Sector | null {

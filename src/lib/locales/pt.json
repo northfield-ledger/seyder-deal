@@ -1,0 +1,22 @@
+{
+  "name": "Português",
+  "ready": true,
+  "segments": {
+    "listings": "empresas-a-venda",
+    "sell": "vender-empresa",
+    "countries": "paises",
+    "sectors": "setores",
+    "sources": "plataformas",
+    "blog": "blog",
+    "legal": "aviso-legal",
+    "valuation": "avaliacao-de-empresas",
+    "confidential": "operacoes-confidenciais",
+    "prices": "precos-de-venda",
+    "partners": "parceiros",
+    "distressed": "empresas-insolventes",
+    "tools": "simuladores",
+    "privacy": "privacidade",
+    "account": "conta",
+    "offer": "proposta-de-aquisicao"
+  }
+}

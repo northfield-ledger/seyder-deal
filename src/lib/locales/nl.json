@@ -1,0 +1,22 @@
+{
+  "name": "Nederlands",
+  "ready": true,
+  "segments": {
+    "listings": "bedrijven-te-koop",
+    "sell": "bedrijf-verkopen",
+    "countries": "landen",
+    "sectors": "sectoren",
+    "sources": "platformen",
+    "blog": "blog",
+    "legal": "juridische-informatie",
+    "valuation": "bedrijfswaardering",
+    "confidential": "vertrouwelijke-dossiers",
+    "prices": "verkoopprijzen",
+    "partners": "partners",
+    "distressed": "faillissementen",
+    "tools": "rekentools",
+    "privacy": "privacy",
+    "account": "account",
+    "offer": "overnamebod"
+  }
+}

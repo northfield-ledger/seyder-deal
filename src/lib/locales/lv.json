@@ -1,0 +1,22 @@
+{
+  "name": "Latviešu",
+  "ready": true,
+  "segments": {
+    "listings": "pardod-uznemumu",
+    "sell": "pardot-biznesu",
+    "countries": "valstis",
+    "sectors": "nozares",
+    "sources": "platformas",
+    "blog": "blogs",
+    "legal": "juridiska-informacija",
+    "valuation": "uznemuma-novertesana",
+    "confidential": "konfidencialie-darijumi",
+    "prices": "uznemumu-pardosanas-cenas",
+    "partners": "partneri",
+    "distressed": "maksatnespejigi-uznemumi",
+    "tools": "kalkulatori",
+    "privacy": "privatuma-politika",
+    "account": "konts",
+    "offer": "parnemsanas-piedavajums"
+  }
+}

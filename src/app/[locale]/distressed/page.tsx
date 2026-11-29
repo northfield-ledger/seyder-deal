@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { alternates, href, Locale } from '@/lib/i18n';
+import { alternates, CoreLocale, href, Locale } from '@/lib/i18n';
+import { packOf } from '@/lib/packs';
 import { t5 } from '@/lib/dict5';
 import { deptSlug, PROC_PAGE, procOverview, procSearch } from '@/lib/bodacc';
 import { countryName, isSector, SECTOR_KEYS, sectorName } from '@/lib/taxonomy';
@@ -12,13 +13,14 @@ import { favSet } from '@/lib/favs';
 
 export const dynamic = 'force-dynamic';
 
-const Q: Record<Locale, [string, string]> = {
+const Q_CORE: Record<CoreLocale, [string, string]> = {
   fr: ['Activité, mot-clé ou nom de société', 'mode, restaurant, transport, boulangerie...'],
   en: ['Activity, keyword or company name', 'mode, restaurant, transport...'],
   de: ['Tätigkeit, Stichwort oder Firmenname', 'mode, restaurant, transport...'],
   es: ['Actividad, palabra clave o nombre', 'mode, restaurant, transport...'],
   it: ['Attività, parola chiave o nome', 'mode, restaurant, transport...'],
 };
+const qOf = (l: Locale): [string, string] => (l in Q_CORE ? Q_CORE[l as CoreLocale] : (packOf(l).misc?.distressedSearch as [string, string] | undefined) || Q_CORE.en);
 type SP = { q?: string; c?: string; s?: string; d?: string; k?: string; e?: string; a?: string; p?: string; alert?: string };
 type P = { params: Promise<{ locale: Locale }>; searchParams: Promise<SP> };
 
@@ -115,7 +117,7 @@ export default async function Distressed({ params, searchParams }: P) {
           </p>
           <form className="filters" action={base} method="get">
             <div className="searchbar wide">
-              <input type="search" name="q" defaultValue={f.q} maxLength={60} placeholder={`${Q[locale][0]} : ${Q[locale][1]}`} aria-label={Q[locale][0]} />
+              <input type="search" name="q" defaultValue={f.q} maxLength={60} placeholder={`${qOf(locale)[0]} : ${qOf(locale)[1]}`} aria-label={qOf(locale)[0]} />
               <button className="btn" type="submit">{d.filters.submit}</button>
             </div>
             {Object.keys(o.byCountry).length > 1 && (

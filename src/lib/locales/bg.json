@@ -1,0 +1,22 @@
+{
+  "name": "Български",
+  "ready": true,
+  "segments": {
+    "listings": "biznes-za-prodazhba",
+    "sell": "prodazhba-na-biznes",
+    "countries": "darzhavi",
+    "sectors": "sektori",
+    "sources": "platformi",
+    "blog": "blog",
+    "legal": "pravna-informatsiya",
+    "valuation": "otsenka-na-biznes",
+    "confidential": "konfidentsialni-sdelki",
+    "prices": "prodazhni-tseni",
+    "partners": "partnyori",
+    "distressed": "firmi-v-nesastoyatelnost",
+    "tools": "kalkulatori",
+    "privacy": "poveritelnost",
+    "account": "profil",
+    "offer": "oferta-za-pridobivane"
+  }
+}

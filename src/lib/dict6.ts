@@ -1,4 +1,6 @@
-import type { Locale } from './i18n';
+import { coreLocales, extraLocales } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
 type Fin = {
   title: string; meta: string; intro: string;
@@ -201,15 +203,15 @@ const it: Base = {
 };
 
 export type ToolsDict = Base & Partial<Pick<typeof fr, 'fonds' | 'shares' | 'gain'>>;
-const all: Record<Locale, ToolsDict> = { fr, en, de, es, it };
-export const t6 = (l: Locale): ToolsDict => all[l];
+const all: Record<CoreLocale, ToolsDict> = { fr, en, de, es, it };
+export const t6 = (l: Locale): ToolsDict => pick(all, l, 'dict6');
 
 export function toolText(d: ToolsDict, k: 'financing' | 'lbo' | 'fonds' | 'shares' | 'gain') {
   return k === 'financing' ? d.fin : k === 'lbo' ? d.lbo : d[k]!;
 }
 
 /** Noms courts pour le menu et les cartes. */
-export const TOOL_SHORT: Record<Locale, Record<string, [string, string]>> = {
+const TOOL_SHORT_CORE: Record<CoreLocale, Record<string, [string, string]>> = {
   fr: {
     valuation: ['Valorisation', "Combien vaut l'entreprise"], financing: ['Financement de reprise', 'Emprunt, annuité, marge de sécurité'], lbo: ['LBO', 'Dette, remboursement, TRI sur 5 ans'],
     fonds: ['Frais de cession de fonds', "Droits d'enregistrement 2026"], shares: ['Droits sur parts et actions', 'SAS 0,1 %, SARL 3 %'], gain: ['Plus-value de cession', 'Flat tax 31,4 %, abattement retraite'],
@@ -219,3 +221,5 @@ export const TOOL_SHORT: Record<Locale, Record<string, [string, string]>> = {
   es: { valuation: ['Valoración', 'Cuánto vale la empresa'], financing: ['Financiación de compra', 'Préstamo, cuota, margen'], lbo: ['LBO', 'Deuda, amortización, TIR a 5 años'] },
   it: { valuation: ['Valutazione', "Quanto vale l'azienda"], financing: ["Finanziamento d'acquisto", 'Prestito, rata, margine'], lbo: ['LBO', 'Debito, rimborso, TIR a 5 anni'] },
 };
+
+export const TOOL_SHORT = Object.fromEntries([...coreLocales, ...extraLocales].map((l) => [l, pick(TOOL_SHORT_CORE, l, 'toolShort')])) as Record<Locale, Record<string, [string, string]>>;

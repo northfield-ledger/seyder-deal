@@ -1,0 +1,22 @@
+{
+  "name": "Slovenčina",
+  "ready": true,
+  "segments": {
+    "listings": "firmy-na-predaj",
+    "sell": "predat-firmu",
+    "countries": "krajiny",
+    "sectors": "odvetvia",
+    "sources": "platformy",
+    "blog": "blog",
+    "legal": "pravne-informacie",
+    "valuation": "ocenenie-firmy",
+    "confidential": "doverne-transakcie",
+    "prices": "predajne-ceny",
+    "partners": "partneri",
+    "distressed": "firmy-v-konkurze",
+    "tools": "kalkulacky",
+    "privacy": "ochrana-osobnych-udajov",
+    "account": "ucet",
+    "offer": "ponuka-na-prevzatie"
+  }
+}

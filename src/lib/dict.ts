@@ -1,4 +1,5 @@
-import type { Locale } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
 const fr = {
   tagline: 'Acheter et vendre une entreprise de moins de 5 M€ en Europe',
@@ -337,9 +338,9 @@ const it: Dict = {
   home: 'Home',
 };
 
-const dicts: Record<Locale, Dict> = { fr, en, de, es, it };
+const dicts: Record<CoreLocale, Dict> = { fr, en, de, es, it };
 
 export function t(locale: Locale): Dict {
-  return dicts[locale];
+  return pick(dicts, locale, 'dict');
 }
 export type { Dict };

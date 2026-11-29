@@ -1,6 +1,8 @@
-import type { Locale } from './i18n';
+import { coreLocales, extraLocales } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
-type Home = {
+export type Home = {
   eyebrow: string; head: [string, string]; sub: string;
   cta1: string; cta2: string; checks: [string, string, string];
   tProc: string; tPrices: string; tCountries: string; tTools: string;
@@ -9,7 +11,7 @@ type Home = {
   recent: string; recentAll: string; tools: string; toolsAll: string;
 };
 
-export const HOME: Record<Locale, Home> = {
+const HOME_CORE: Record<CoreLocale, Home> = {
   fr: {
     eyebrow: 'Acheter et vendre une entreprise en Europe',
     head: ["Reprendre ou céder une entreprise,", "simplement."],
@@ -66,3 +68,5 @@ export const HOME: Record<Locale, Home> = {
     recent: 'Entrate di recente in procedura', recentAll: 'Vedi tutte le aziende', tools: 'Calcolatori', toolsAll: 'Tutti i calcolatori',
   },
 };
+
+export const HOME = Object.fromEntries([...coreLocales, ...extraLocales].map((l) => [l, pick(HOME_CORE, l, 'home')])) as Record<Locale, Home>;

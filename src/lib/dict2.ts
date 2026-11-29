@@ -1,4 +1,5 @@
-import type { Locale } from './i18n';
+import type { CoreLocale, Locale } from './i18n';
+import { pick } from './packs';
 
 const fr = {
   navValuation: 'Estimer mon entreprise',
@@ -53,7 +54,7 @@ const fr = {
   },
 };
 
-type D2 = typeof fr;
+export type D2 = typeof fr;
 
 const en: D2 = {
   navValuation: 'Value my business',
@@ -267,7 +268,7 @@ const it: D2 = {
   },
 };
 
-const all: Record<Locale, D2> = { fr, en, de, es, it };
+const all: Record<CoreLocale, D2> = { fr, en, de, es, it };
 export function t2(locale: Locale): D2 {
-  return all[locale];
+  return pick(all, locale, 'dict2');
 }

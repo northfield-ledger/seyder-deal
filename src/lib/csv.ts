@@ -1,5 +1,5 @@
 import { locales, slugify } from './i18n';
-import { EU_COUNTRIES, countryName, isCountry, isSector, SECTORS, SECTOR_KEYS } from './taxonomy';
+import { sectorName, EU_COUNTRIES, countryName, isCountry, isSector, SECTORS, SECTOR_KEYS } from './taxonomy';
 import type { NewListing } from './store';
 
 /**
@@ -60,7 +60,7 @@ export function parseCsv(text: string): string[][] {
 const COUNTRY_BY_NAME = new Map<string, string>();
 for (const c of EU_COUNTRIES) for (const l of locales) COUNTRY_BY_NAME.set(slugify(countryName(c, l)), c);
 const SECTOR_BY_NAME = new Map<string, string>();
-for (const k of SECTOR_KEYS) for (const l of locales) SECTOR_BY_NAME.set(slugify(SECTORS[k][l]), k);
+for (const k of SECTOR_KEYS) for (const l of locales) SECTOR_BY_NAME.set(slugify(sectorName(k, l)), k);
 
 const money = (v: string): number | null => {
   const s = v.replace(/[.,]\d{1,2}\s*(€|eur)?\s*$/i, '').replace(/\D/g, '');

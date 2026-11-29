@@ -1,0 +1,22 @@
+{
+  "name": "Eesti",
+  "ready": true,
+  "segments": {
+    "listings": "muua-ettevote",
+    "sell": "ettevotte-muuk",
+    "countries": "riigid",
+    "sectors": "valdkonnad",
+    "sources": "platvormid",
+    "blog": "blogi",
+    "legal": "oigusteave",
+    "valuation": "ettevotte-vaartuse-hindamine",
+    "confidential": "konfidentsiaalsed-tehingud",
+    "prices": "muugihinnad",
+    "partners": "partnerid",
+    "distressed": "pankrotis-ettevotted",
+    "tools": "kalkulaatorid",
+    "privacy": "privaatsus",
+    "account": "konto",
+    "offer": "ulevotmispakkumine"
+  }
+}

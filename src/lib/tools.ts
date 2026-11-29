@@ -1,4 +1,5 @@
-import type { Locale } from './i18n';
+import { extraLocales, type Locale } from './i18n';
+import { packOf } from './packs';
 
 /**
  * Simulateurs. Barèmes français vérifiés le 28/11/2026 :
@@ -19,6 +20,13 @@ export const TOOL_SLUGS: Record<ToolKey, Partial<Record<Locale, string>>> = {
   shares: { fr: 'droits-enregistrement-cession-parts-actions' },
   gain: { fr: 'plus-value-cession-entreprise' },
 };
+
+// Langues supplémentaires : slugs des simulateurs sans barème national (financement, LBO) fournis par le pack.
+for (const l of extraLocales) {
+  const s = packOf(l).misc?.toolSlugs as { financing?: string; lbo?: string } | undefined;
+  if (s?.financing) TOOL_SLUGS.financing[l] = s.financing;
+  if (s?.lbo) TOOL_SLUGS.lbo[l] = s.lbo;
+}
 
 export const TOOL_KEYS = Object.keys(TOOL_SLUGS) as ToolKey[];
 

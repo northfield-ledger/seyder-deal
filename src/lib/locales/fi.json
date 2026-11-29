@@ -1,0 +1,22 @@
+{
+  "name": "Suomi",
+  "ready": true,
+  "segments": {
+    "listings": "myytavat-yritykset",
+    "sell": "myy-yritys",
+    "countries": "maat",
+    "sectors": "toimialat",
+    "sources": "kauppapaikat",
+    "blog": "blogi",
+    "legal": "oikeudelliset-tiedot",
+    "valuation": "yrityksen-arvonmaaritys",
+    "confidential": "luottamukselliset-yrityskaupat",
+    "prices": "kauppahinnat",
+    "partners": "kumppanit",
+    "distressed": "konkurssiyritykset",
+    "tools": "laskurit",
+    "privacy": "tietosuoja",
+    "account": "tili",
+    "offer": "ostotarjous"
+  }
+}

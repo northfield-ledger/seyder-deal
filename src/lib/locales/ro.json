@@ -1,0 +1,22 @@
+{
+  "name": "Română",
+  "ready": true,
+  "segments": {
+    "listings": "afaceri-de-vanzare",
+    "sell": "vand-afacere",
+    "countries": "tari",
+    "sectors": "domenii",
+    "sources": "platforme",
+    "blog": "blog",
+    "legal": "mentiuni-legale",
+    "valuation": "evaluare-firma",
+    "confidential": "tranzactii-confidentiale",
+    "prices": "preturi-de-vanzare",
+    "partners": "parteneri",
+    "distressed": "firme-in-insolventa",
+    "tools": "calculatoare",
+    "privacy": "confidentialitate",
+    "account": "cont",
+    "offer": "oferta-de-preluare"
+  }
+}
