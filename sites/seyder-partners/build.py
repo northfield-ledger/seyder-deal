@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 BASE = "https://seyder-partners.com"
 EMAIL = "contact@seyder-partners.com"
+LOGO = "/wp-content/uploads/2026/05/design-sans-titre.png"  # même adresse que sur l’ancien site (images déjà indexées)
 LINKEDIN = "https://www.linkedin.com/company/seyder-partners/"
 TODAY = datetime.date.today().isoformat()
 ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
@@ -36,7 +37,7 @@ CATS = [
 
 ORG = {
     "@type": ["Organization", "ProfessionalService"], "@id": BASE + "/#org", "name": "Seyder Partners", "legalName": "Seyder Partners SAS",
-    "url": BASE + "/", "email": EMAIL, "sameAs": [LINKEDIN], "founder": {"@type": "Person", "name": "Pierre-Marie Freulon"},
+    "url": BASE + "/", "logo": BASE + LOGO, "image": BASE + LOGO, "email": EMAIL, "sameAs": [LINKEDIN], "founder": {"@type": "Person", "name": "Pierre-Marie Freulon"},
     "description": "Banque d’affaires indépendante à Paris : conseil en fusions-acquisitions pour PME et ETI (cession, acquisition, LBO, levée de fonds), opérations de 5 à 150 M€.",
     "address": {"@type": "PostalAddress", "streetAddress": "57 Boulevard Pereire", "postalCode": "75017", "addressLocality": "Paris", "addressCountry": "FR"},
     "identifier": {"@type": "PropertyValue", "propertyID": "SIREN", "value": "999976129"}, "vatID": "FR87999976129",
@@ -71,6 +72,7 @@ def head(path, title, desc, ld=None, extra="", og="website"):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+<meta name="robots" content="max-image-preview:large">
 <meta name="theme-color" content="#0A1628">
 <meta property="og:type" content="{og}">
 <meta property="og:site_name" content="Seyder Partners">
@@ -78,9 +80,15 @@ def head(path, title, desc, ld=None, extra="", og="website"):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}{path}">
+<meta property="og:image" content="{BASE}{LOGO}">
+<meta property="og:image:width" content="200">
+<meta property="og:image:height" content="200">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="{BASE}{LOGO}">
 <link rel="canonical" href="{BASE}{path}">
 <link rel="icon" href="{ICON}">
+<link rel="apple-touch-icon" href="{LOGO}">
+<link rel="alternate" type="application/rss+xml" title="Seyder Partners » Flux" href="{BASE}/feed/">
 <link rel="stylesheet" href="/assets/site.css?v={VER}">
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)}</script>
 {extra}</head>
@@ -209,12 +217,15 @@ def article(r, posts):
     ld = [bc_ld([("/actualites/", "Actualités"), (u, t)]), {
         "@type": "Article", "headline": t, "description": r["desc"], "mainEntityOfPage": BASE + u, "inLanguage": "fr-FR",
         "datePublished": r.get("published"), "dateModified": r.get("modified") or r.get("published"),
-        "author": {"@type": "Person", "name": "Pierre-Marie Freulon"}, "publisher": {"@id": BASE + "/#org"}}]
+        "author": {"@type": "Person", "name": "Pierre-Marie Freulon", "url": BASE + "/a-propos/"}, "publisher": {"@id": BASE + "/#org"}, "image": BASE + LOGO}]
     meta = f'<p class="meta">{fr_date(r["published"])} · {max(1, round(words / 220))} min de lecture · Pierre-Marie Freulon</p>'
     s = head(u, r["title"], r["desc"], ld, og="article")
     s += phead(label, t, "", items, meta)
     s += f"""<div class="wrap body"><article class="prose">
 {body}
+<hr/>
+<h3>Vous envisagez une opération M&amp;A ?</h3>
+<p>Seyder Partners accompagne les dirigeants de PME et ETI dans leurs projets de <a href="/services/">cession, acquisition et levée de fonds</a>. Découvrez <a href="/a-propos/">notre approche</a> ou <a href="/contact/">prenez contact</a> pour un échange confidentiel.</p>
 <div class="byline"><i>PF</i><div><b>Pierre-Marie Freulon</b>Fondateur et Managing Partner de Seyder Partners, banque d’affaires indépendante à Paris.</div></div>
 </article>
 {aside_box(toc if len(toc) > 2 else None)}
@@ -239,7 +250,7 @@ def card(p):
 
 def listing(posts):
     u = "/actualites/"
-    title = "Actualités et guides M&A – Seyder Partners"
+    title = "Actualités – Seyder Partners"
     desc = "Insights M&A par Seyder Partners : analyses du marché, guides pratiques sur la cession, l’acquisition, le LBO, la valorisation et le financement des PME et ETI."
     s = head(u, title, desc, [bc_ld([(u, "Actualités")]), {"@type": "CollectionPage", "name": "Actualités", "url": BASE + u}])
     s += phead("Actualités", "Guides et analyses M&amp;A", "Cession, acquisition, LBO, valorisation, financement : nos analyses pour les dirigeants et actionnaires de PME et ETI.", [(None, "Actualités")])
@@ -293,12 +304,12 @@ def home(P, posts):
 </div></section>
 
 <section class="cream"><div class="wrap rv">
-<div class="head"><div><span class="k">Nos expertises</span><h2 style="margin-top:14px">Les opérations que nous conduisons</h2></div><a class="lnk" href="/services/">Voir le détail de nos services</a></div>
+<div class="head"><div><h2>Nos expertises</h2><p style="margin-top:10px">Les opérations que nous conduisons, de la préparation au closing.</p></div><a class="lnk" href="/services/">Voir le détail de nos services</a></div>
 <div class="grid g2">{''.join(f'<a class="cell" href="{u}"><span class="n">0{i + 1}</span><h3>{t}</h3><p>{d}</p><span class="lnk">En savoir plus</span></a>' for i, (u, t, d) in enumerate(SERVICES[:4]))}</div>
 </div></section>
 
 <section><div class="wrap rv">
-<span class="k">Secteurs d’intervention</span><h2 style="margin-top:14px">Une connaissance fine de vos marchés</h2>
+<h2>Secteurs d’intervention</h2>
 <div class="grid g4">
 <div class="cell"><h3>Tech &amp; SaaS</h3><p>Éditeurs logiciels, ESN, SaaS B2B, data, cybersécurité, IA</p></div>
 <div class="cell"><h3>Santé &amp; Medtech</h3><p>Cliniques, laboratoires, dispositifs médicaux, biotech, e-santé</p></div>
@@ -307,7 +318,7 @@ def home(P, posts):
 </div></div></section>
 
 <section class="dark"><div class="wrap rv">
-<span class="k">Notre approche</span><h2 style="margin-top:14px;max-width:640px">De la lettre d’intention au closing, un associé à vos côtés.</h2>
+<h2>Notre approche</h2><p class="lead" style="max-width:640px">De la lettre d’intention au closing, un associé à vos côtés.</p>
 <div class="stats" style="margin-top:56px">
 <div><b>Alignement total</b><span>Honoraires de succès indexés sur la conclusion de l’opération. Notre rémunération est directement liée à la création de valeur pour nos clients.</span></div>
 <div><b>Confidentialité absolue</b><span>La discrétion est au cœur de notre métier. Chaque information est traitée avec le plus haut niveau de confidentialité, protégée par des NDA stricts.</span></div>
@@ -320,7 +331,7 @@ def home(P, posts):
 </div></section>
 
 <section><div class="wrap rv">
-<div class="head"><div><span class="k">Dernières publications</span><h2 style="margin-top:14px">Guides et analyses M&amp;A</h2></div><a class="lnk" href="/actualites/">Toutes nos publications</a></div>
+<div class="head"><div><h2>Dernières publications</h2></div><a class="lnk" href="/actualites/">Toutes nos publications</a></div>
 <div class="posts">{''.join(card(p) for p in posts[:6])}</div>
 </div></section>
 """
@@ -470,8 +481,13 @@ NGINX = r"""server {
     # anciennes adresses WordPress
     location = /blog/ { return 301 /actualites/; }
     location = /blog { return 301 /actualites/; }
-    location ~ ^/(feed|comments/feed)/?$ { return 301 /actualites/; }
-    location ~ ^/\d{4}(/\d{2}(/\d{2})?)?/?$ { return 301 /actualites/; }
+    if ($arg_p) { return 301 /; }
+    location = /feed/ { default_type application/rss+xml; try_files /feed/index.xml =404; }
+    location = /feed { return 301 /feed/; }
+    location ~ ^/comments/feed/?$ { return 301 /feed/; }
+    location ~ ^(/.+/)(feed|amp|embed)/?$ { return 301 $1; }
+    location ~ ^/(actualites|blog)/page/\d+/?$ { return 301 /actualites/; }
+    location ~ "^/\d{4}(/\d{2}(/\d{2})?)?/?$" { return 301 /actualites/; }
     location ~ ^/(category|tag|author)/ { return 301 /actualites/; }
     location ~ ^/(wp-admin|wp-login\.php|xmlrpc\.php) { return 404; }
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
@@ -502,7 +518,7 @@ def main():
     write("/services/", services_index(P))
     write("/services/simulateur-lbo/", simulator(P))
     for u, t, _ in SERVICES[:5]:
-        write(u, generic(P, u, [("/services/", "Services"), (None, t)], h1=t))
+        write(u, generic(P, u, [("/services/", "Services"), (None, t)], h1=esc(P[u]["h1"])))
     write("/a-propos/", generic(P, "/a-propos/", [(None, "À propos")], h1="Une nouvelle génération de banque d’affaires.", fix=about_fix))
     write("/mentions-legales/", generic(P, "/mentions-legales/", [(None, "Mentions légales")], h1="Mentions légales", band=False, fix=legal_fix))
     write("/politique-confidentialite/", generic(P, "/politique-confidentialite/", [(None, "Politique de confidentialité")], h1="Politique de confidentialité", band=False, fix=privacy_fix))
@@ -510,6 +526,17 @@ def main():
         write(r["url"], article(r, posts))
     for n, c in assets.items():
         write("/assets/" + n, c)
+    logo = open(os.path.join(src, "logo.png"), "rb").read()
+    for lp in (LOGO, "/assets/logo.png"):
+        fp = os.path.join(OUT, "html", lp.lstrip("/"))
+        os.makedirs(os.path.dirname(fp), exist_ok=True)
+        open(fp, "wb").write(logo)
+    from email.utils import format_datetime
+    rss = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Seyder Partners</title><link>' + BASE + '/</link><description>Banque d’affaires indépendante à Paris</description><language>fr-FR</language>\n'
+    for r in posts:
+        dt = datetime.datetime.fromisoformat(r["published"])
+        rss += f"<item><title>{esc(strip_suffix(r['title']))}</title><link>{BASE}{r['url']}</link><guid>{BASE}{r['url']}</guid><pubDate>{format_datetime(dt)}</pubDate><description>{esc(html.unescape(r['desc']))}</description></item>\n"
+    write("/feed/index.xml", rss + "</channel></rss>\n")
     urls = ["/", "/a-propos/", "/services/"] + [u for u, _, _ in SERVICES] + ["/actualites/", "/contact/", "/mentions-legales/", "/politique-confidentialite/"] + [r["url"] for r in posts]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in urls:
