@@ -1,0 +1,17 @@
+services:
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - wget -qO /tmp/boot.sh https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/sites/seyder-partners/boot.sh && exec sh /tmp/boot.sh
+    expose:
+      - "80"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.spart.rule=Host(`seyder-partners.com`) || Host(`www.seyder-partners.com`)
+      - traefik.http.routers.spart.priority=5000
+      - traefik.http.routers.spart.entrypoints=websecure
+      - traefik.http.routers.spart.tls.certresolver=letsencrypt
+      - traefik.http.services.spart.loadbalancer.server.port=80
