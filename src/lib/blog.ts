@@ -14,9 +14,12 @@ export type Post = {
 };
 
 const ROOT = path.join(process.cwd(), 'content', 'blog');
+/** Dossier externe (volume du serveur) : articles publiés sans nouveau déploiement. Même arborescence que content/blog. */
+const EXTRA = process.env.BLOG_EXTRA_DIR || '';
+const TTL_MS = 5 * 60 * 1000;
 
-function parse(locale: Locale, file: string): Post {
-  const raw = fs.readFileSync(path.join(ROOT, locale, file), 'utf8');
+function parse(root: string, locale: Locale, file: string): Post {
+  const raw = fs.readFileSync(path.join(root, locale, file), 'utf8').replace(/\r\n/g, '\n');
   const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error(`Frontmatter manquant : ${locale}/${file}`);
   const meta: Record<string, string> = {};
@@ -31,21 +34,35 @@ function parse(locale: Locale, file: string): Post {
     title: meta.title,
     description: meta.description,
     date: meta.date,
-    html: marked.parse(m[2], { async: false }) as string,
+    // Articles externes : aucun HTML brut, seul le Markdown est interprété.
+    html: marked.parse(root === ROOT ? m[2] : m[2].replace(/</g, '&lt;'), { async: false }) as string,
   };
 }
 
 let cache: Post[] | null = null;
+let cachedAt = 0;
 
 export function allPosts(): Post[] {
-  if (cache && process.env.NODE_ENV === 'production') return cache;
-  const posts: Post[] = [];
-  for (const locale of locales) {
-    const dir = path.join(ROOT, locale);
-    if (!fs.existsSync(dir)) continue;
-    for (const f of fs.readdirSync(dir)) if (f.endsWith('.md')) posts.push(parse(locale, f));
+  if (cache && process.env.NODE_ENV === 'production' && Date.now() - cachedAt < TTL_MS) return cache;
+  const bySlug = new Map<string, Post>();
+  for (const root of EXTRA ? [EXTRA, ROOT] : [ROOT]) {
+    for (const locale of locales) {
+      const dir = path.join(root, locale);
+      if (!fs.existsSync(dir)) continue;
+      for (const f of fs.readdirSync(dir)) {
+        if (!/^[a-z0-9-]+\.md$/.test(f)) continue;
+        try {
+          const post = parse(root, locale, f);
+          // Un fichier externe mal formé ne doit jamais casser le site ; le dépôt l'emporte en cas de doublon.
+          if (post.key && post.title && /^\d{4}-\d{2}-\d{2}$/.test(post.date || '')) bySlug.set(`${locale}/${post.slug}`, post);
+        } catch (e) {
+          if (root === ROOT) throw e;
+        }
+      }
+    }
   }
-  cache = posts.sort((a, b) => b.date.localeCompare(a.date));
+  cache = [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  cachedAt = Date.now();
   return cache;
 }
 
