@@ -66,6 +66,10 @@ def eur(n):
     return f"{int(n):,}".replace(',', ' ') + ' €'
 
 
+def num(n):
+    return f"{int(n):,}".replace(',', ' ')
+
+
 def fr_date(d):
     return f"{d.day}{'er' if d.day == 1 else ''} {MONTHS[d.month - 1]} {d.year}"
 
@@ -196,10 +200,10 @@ def figures_block(f, dept_slug):
     for s in c['par_secteur'][:5]:
         lines.append(f"- {s['secteur'].capitalize()} : {s['nombre']} cession{'s' if s['nombre'] > 1 else ''}, prix médian {eur(s['prix_median_eur'])}")
     lines.append(f"- Procédures collectives ouvertes : {p['nombre']}" + (' (' + ', '.join(f"{k['nombre']} en {k['type']}" for k in p['par_type']) + ')' if p['par_type'] else ''))
-    lines.append(f"- Sur 12 mois dans le département : {y['cessions']} cessions, prix médian {eur(y['prix_median_eur'])}")
-    lines.append(f"- France, même période : {n['cessions']} cessions, prix médian {eur(n['prix_median_eur'])}, {n['procedures']} procédures collectives")
+    lines.append(f"- Sur 12 mois dans le département : {num(y['cessions'])} cessions, prix médian {eur(y['prix_median_eur'])}")
+    lines.append(f"- France, même période : {num(n['cessions'])} cessions, prix médian {eur(n['prix_median_eur'])}, {num(n['procedures'])} procédures collectives")
     lines += ['', '## Pour aller plus loin', '',
-              f"- [Entreprises en difficulté à reprendre en {f['departement']}]({SITE}/fr/reprises-a-la-barre/{dept_slug})",
+              f"- [Entreprises en difficulté à reprendre, {f['departement']} ({f['code_departement']})]({SITE}/fr/reprises-a-la-barre/{dept_slug})",
               f"- [Prix de cession constatés, par département et par secteur]({SITE}/fr/prix-de-cession)",
               f"- [Estimer la valeur d'une entreprise]({SITE}/fr/valorisation-entreprise)",
               '', f"Source : annonces légales du BODACC, traitement Seyder Deal. Les montants sont ceux publiés dans les annonces de cession."]
@@ -224,8 +228,8 @@ def main():
     dept_slug = f"{facts['code_departement'].lower()}-{slugify(facts['departement'])}"
     slug = f"reprise-entreprise-{slugify(facts['departement'])}-{today.isoformat()}"
     c = facts['cessions']
-    title = f"Reprise d'entreprise en {facts['departement']} : {c['nombre']} cessions, prix médian {eur(c['prix_median_eur'])}"
-    desc = (f"Cessions de fonds de commerce et procédures collectives en {facts['departement']} {facts['periode']} : "
+    title = f"Reprise d'entreprise, {facts['departement']} ({facts['code_departement']}) : {c['nombre']} cessions, prix médian {eur(c['prix_median_eur'])}"
+    desc = (f"Cessions de fonds de commerce et procédures collectives, {facts['departement']} ({facts['code_departement']}), {facts['periode']} : "
             f"volumes, prix, secteurs et enseignements pour les repreneurs.")
     md = f"---\nkey: {slug}\ntitle: {title}\ndescription: {desc}\ndate: {today.isoformat()}\n---\n\n{text}\n\n{figures_block(facts, dept_slug)}\n"
     os.makedirs(OUT, exist_ok=True)
