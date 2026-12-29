@@ -1,0 +1,60 @@
+/* Ajouts au rendu WordPress d'origine (feuilles WordPress.com non reprises) */
+
+/* CSS personnalisé de l'ancien site : en-tête sur mobile */
+@media (max-width:768px){
+  header .wp-block-site-title{font-size:.85rem!important;letter-spacing:.2em!important;margin:0}
+  header .wp-block-site-title a{white-space:nowrap}
+  header .wp-block-columns{flex-wrap:nowrap!important;align-items:center!important;gap:.75rem!important}
+  header .wp-block-columns>.wp-block-column:first-child{flex:1 1 auto!important}
+  header .wp-block-columns>.wp-block-column:nth-child(2){flex:0 0 auto!important;flex-basis:auto!important}
+  header .wp-block-columns>.wp-block-column:first-child{min-width:0;flex-basis:auto!important}
+  header .wp-block-navigation{justify-content:flex-end!important}
+  header .wp-block-columns>.wp-block-column:nth-child(3){display:none!important}
+  header .wp-block-group{padding-left:1.2rem!important;padding-right:1.2rem!important}
+  header .wp-block-columns{padding-left:1.2rem!important;padding-right:1.2rem!important}
+}
+.skip-link.screen-reader-text{position:absolute;left:-9999px}
+.skip-link.screen-reader-text:focus{left:8px;top:8px;z-index:100000;background:#fff;padding:8px 12px}
+
+/* Formulaire de contact (équivalent de la mise en forme Jetpack) */
+.contact-form .grunion-field-wrap{margin:0 0 1.4em}
+.contact-form label.grunion-field-label{display:block;margin-bottom:.35em;font-size:1rem}
+.contact-form .grunion-label-required{opacity:.6;margin-left:.25em;font-size:.85em}
+.contact-form input[type=text],.contact-form input[type=email],.contact-form input[type=tel],.contact-form select,.contact-form textarea{
+  display:block;width:100%;box-sizing:border-box;padding:.75em .9em;font:inherit;font-size:1rem;color:inherit;
+  background:#fff;border:1px solid #d6d3cc;border-radius:0}
+.contact-form textarea{min-height:10em;resize:vertical}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{outline:2px solid #c9a84c;outline-offset:0;border-color:transparent}
+.contact-form .contact-form__input-error,.contact-form .contact-form__error,.contact-form .visually-hidden{display:none}
+.contact-form .wp-block-button__link{cursor:pointer;border:0}
+.contact-form .spinner,.contact-form [class*=spinner]{display:none}
+.sp-form-note{font-size:.85rem;opacity:.75;margin-top:.8em}
+
+/* Simulateur LBO */
+.sp-sim{margin:2.5rem 0;border:1px solid #e0ddd8;background:#fff;color:#0a1628;width:min(1120px,calc(100vw - 32px));max-width:none!important;margin-left:calc(50% - min(560px, (100vw - 32px) / 2))!important;margin-right:0!important;box-sizing:border-box}
+.sp-sim .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#e0ddd8}
+.sp-sim fieldset{border:0;margin:0;padding:1.4rem;background:#fff;min-width:0}
+.sp-sim legend{float:left;width:100%;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:#c9a84c;padding:0;margin-bottom:.4rem}
+.sp-sim legend+label{clear:both}
+.sp-sim label{display:grid;grid-template-columns:1fr 96px;align-items:center;gap:.6rem;font-size:.95rem;margin:.55rem 0}
+.sp-sim input{box-sizing:border-box;font:inherit;padding:.4rem .5rem;border:1px solid #e0ddd8;text-align:right;width:100%;border-radius:0}
+.sp-sim .out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#1d2a3f}
+.sp-sim .kpi{background:#0a1628;color:#fff;padding:1.2rem 1.4rem}
+.sp-sim .kpi span{display:block;font-size:.85rem;color:#8a94a6}
+.sp-sim .kpi b{display:block;font-size:1.8rem;font-weight:400;color:#c9a84c;margin-top:.2rem}
+.sp-sim .more{padding:1.4rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem}
+.sp-sim h3{font-size:1.15rem;margin:0 0 .8rem}
+.sp-sim table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.sp-sim th,.sp-sim td{padding:.35rem .5rem;border-bottom:1px solid #e0ddd8;text-align:right;white-space:nowrap}
+.sp-sim th:first-child,.sp-sim td:first-child{text-align:left}
+.sp-sim thead th{background:#f5f4f0;font-weight:500}
+.sp-sim .scroll{overflow-x:auto}
+.sp-sim .warn{margin:0;padding:.8rem 1.4rem;background:#fbf4e2;color:#6b5313;font-size:.9rem;display:none}
+.sp-sim .warn.on{display:block}
+.sp-sim .bar{display:flex;height:30px;margin:.3rem 0 .9rem}
+.sp-sim .bar div{display:grid;place-items:center;color:#fff;font-size:.75rem;overflow:hidden;white-space:nowrap}
+.sp-sim .legend{font-size:.9rem}
+.sp-sim .legend div{display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px solid #e0ddd8}
+.sp-sim .legend i{display:inline-block;width:10px;height:10px;margin-right:.5rem}
+.sp-sim .note{font-size:.8rem;color:#5a6478;margin-top:.8rem}
+@media (max-width:900px){.sp-sim .in{grid-template-columns:1fr}.sp-sim .out{grid-template-columns:1fr 1fr}.sp-sim .more{grid-template-columns:1fr}}
