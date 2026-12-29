@@ -23,3 +23,5 @@
     });
   }
 })();
+/* animation d'ouverture : retrait garanti même si l'animation CSS ne se termine pas */
+(function(){var i=document.getElementById('sp-intro');if(!i)return;function k(){if(i&&i.parentNode)i.parentNode.removeChild(i);i=null}i.addEventListener('animationend',function(e){if(e.target===i)k()});setTimeout(k,3200)})();

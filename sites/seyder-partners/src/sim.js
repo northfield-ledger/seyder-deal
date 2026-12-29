@@ -26,7 +26,7 @@
     var EVn=E*xm,NDn=S+M-C,EQn=EVn-NDn,moic=EQ0>0?EQn/EQ0:NaN,irr=moic>0?Math.pow(moic,1/n)-1:NaN;
     $('k-ev').textContent=m(EV0);$('k-eq').textContent=m(EQ0);$('k-moic').textContent=isFinite(moic)?nf(moic,2)+'x':'n.s.';$('k-irr').textContent=pct(irr);
     // structure
-    var tot=EV0+fee,parts=[['Equity',EQ0,'#C9A84C'],['Dette senior',S0,'#0A1628'],['Mezzanine',M0,'#5A6478']];
+    var tot=EV0+fee,parts=[['Equity',EQ0,'#d4b9b0'],['Dette senior',S0,'#12343b'],['Mezzanine',M0,'#4d6569']];
     $('bar').innerHTML=parts.map(function(p){var w=tot>0?Math.max(0,p[1]/tot*100):0;return w>0?'<div style="width:'+w+'%;background:'+p[2]+'">'+nf(w,0)+' %</div>':''}).join('');
     $('leg').innerHTML=parts.map(function(p){return '<div><span><i style="background:'+p[2]+'"></i>'+p[0]+'</span><b>'+m(p[1])+'</b></div>'}).join('')+
       '<div><span>Levier d’entrée</span><b>'+nf(sx+mx)+'x EBITDA</b></div><div><span>Frais de transaction</span><b>'+m(fee)+'</b></div>'+

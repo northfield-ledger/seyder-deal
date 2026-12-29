@@ -59,16 +59,38 @@ def meta(h, prop):
     return html.unescape(m.group(1)) if m else None
 
 
+INTRO_HEAD = ('<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>'
+              '<script>try{if(sessionStorage.getItem("sp-intro"))document.documentElement.classList.add("sp-seen");'
+              'else sessionStorage.setItem("sp-intro","1")}catch(e){}</script>')
+INTRO_BODY = ('<div id="sp-intro" aria-hidden="true"><svg viewBox="0 0 300 220"><text x="150" y="170" text-anchor="middle">SP</text></svg>'
+              '<div class="sp-line"></div><div class="sp-name">Seyder <span>Partners</span></div></div>')
+
+
+def add_intro(root):
+    """Animation d'ouverture (une fois par session) ajoutée au rendu de chaque page."""
+    import re
+    for dp, _, fs in os.walk(root):
+        for f in fs:
+            if not f.endswith(".html"):
+                continue
+            p = os.path.join(dp, f)
+            h = open(p, encoding="utf-8").read()
+            h = h.replace("</head>", INTRO_HEAD + "</head>", 1)
+            h = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + INTRO_BODY, h, count=1)
+            open(p, "w", encoding="utf-8").write(h)
+
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(PAGES, os.path.join(OUT, "html"))
     # styles et scripts ajoutés au rendu WordPress
-    css = open(os.path.join(SRC, "wp-navigation.css"), encoding="utf-8").read() + "\n" + open(os.path.join(SRC, "wp-fixes.css"), encoding="utf-8").read()
+    css = open(os.path.join(SRC, "cormorant.css"), encoding="utf-8").read() + open(os.path.join(SRC, "wp-navigation.css"), encoding="utf-8").read() + "\n" + open(os.path.join(SRC, "wp-fixes.css"), encoding="utf-8").read()
     write("/assets/wp.css", css)
     write("/assets/wp.js", open(os.path.join(SRC, "wp-nav.js"), encoding="utf-8").read())
     write("/assets/sim.js", open(os.path.join(SRC, "sim.js"), encoding="utf-8").read())
     for f in os.listdir(os.path.join(SRC, "fonts")):
         write("/assets/fonts/" + f, open(os.path.join(SRC, "fonts", f), "rb").read(), "wb")
+    add_intro(os.path.join(OUT, "html"))
     write(LOGO, open(os.path.join(SRC, "logo.png"), "rb").read(), "wb")
     # inventaire des pages
     pages = []
