@@ -87,6 +87,63 @@ map $arg_p$arg_page_id $wp_short {
     374 /services/transmission-entreprise/;
     375 /services/simulateur-lbo/;
 }
+# adresses du site d'avant WordPress encore connues de Google : /Article?slug=..., /blog/..., /glossaire/...
+map $arg_slug $old_article {
+    default /actualites/;
+    ~*altice|restructur /2026/03/20/restructuration-entreprise-guide/;
+    ~*dutreil /2026/03/20/pacte-dutreil-transmission-entreprise/;
+    ~*fiscalite /2026/03/20/cession-entreprise-fiscalite-plus-value-2026/;
+    ~*due-diligence /2026/03/20/due-diligence-definition-processus-checklist/;
+    ~*data-room /2026/03/20/data-room-ma-guide-due-diligence/;
+    ~*pacte-actionnaires /2026/03/20/pacte-actionnaires-ma-clauses/;
+    ~*lettre-intention|loi-ma /2026/03/20/lettre-intention-loi-ma-modele/;
+    ~*saas|ma-tech /2026/03/20/valoriser-entreprise-saas-multiples/;
+    ~*valorisation /2026/03/20/valorisation-entreprise-methodes-multiples/;
+    ~*financement-acquisition /2026/03/20/financement-acquisition-dette-senior-mezzanine/;
+    ~*levee-(de-)?fonds /2026/03/20/levee-fonds-pme-eti-guide/;
+    ~*build-up /2026/03/20/build-up-consolidation-sectorielle-strategie-ma/;
+    ~*integration-post|pmi /2026/03/20/integration-post-acquisition-pmi-100-jours/;
+    ~*croissance-externe /2026/03/20/strategie-croissance-externe-5-etapes/;
+    ~*cessions-acquisitions /2026/03/20/ma-mid-cap-france-tendances-2026/;
+    ~*capital-investissement|private-equity /2026/03/20/private-equity-france-panorama-tendances/;
+    ~*transmission /2026/03/20/transmission-entreprise-guide/;
+    ~*carve-out /2026/03/20/carve-out-cession-division-filiale/;
+    ~*earn-out /2026/03/20/earn-out-ma-negociation/;
+    ~*lbo /2026/03/20/lbo-definition-mecanisme-exemple/;
+    ~*acquisition /2026/03/20/acquisition-pme-etapes-pieges/;
+}
+map $uri $old_blog {
+    default /actualites/;
+    ~*altice|restructur /2026/03/20/restructuration-entreprise-guide/;
+    ~*dutreil /2026/03/20/pacte-dutreil-transmission-entreprise/;
+    ~*fiscalite /2026/03/20/cession-entreprise-fiscalite-plus-value-2026/;
+    ~*due-diligence /2026/03/20/due-diligence-definition-processus-checklist/;
+    ~*data-room /2026/03/20/data-room-ma-guide-due-diligence/;
+    ~*pacte-actionnaires /2026/03/20/pacte-actionnaires-ma-clauses/;
+    ~*lettre-intention|loi-ma /2026/03/20/lettre-intention-loi-ma-modele/;
+    ~*saas|ma-tech /2026/03/20/valoriser-entreprise-saas-multiples/;
+    ~*valorisation /2026/03/20/valorisation-entreprise-methodes-multiples/;
+    ~*financement-acquisition /2026/03/20/financement-acquisition-dette-senior-mezzanine/;
+    ~*levee-(de-)?fonds /2026/03/20/levee-fonds-pme-eti-guide/;
+    ~*build-up /2026/03/20/build-up-consolidation-sectorielle-strategie-ma/;
+    ~*integration-post|pmi /2026/03/20/integration-post-acquisition-pmi-100-jours/;
+    ~*croissance-externe /2026/03/20/strategie-croissance-externe-5-etapes/;
+    ~*cessions-acquisitions /2026/03/20/ma-mid-cap-france-tendances-2026/;
+    ~*capital-investissement|private-equity /2026/03/20/private-equity-france-panorama-tendances/;
+    ~*transmission /2026/03/20/transmission-entreprise-guide/;
+    ~*carve-out /2026/03/20/carve-out-cession-division-filiale/;
+    ~*earn-out /2026/03/20/earn-out-ma-negociation/;
+    ~*lbo /2026/03/20/lbo-definition-mecanisme-exemple/;
+    ~*acquisition /2026/03/20/acquisition-pme-etapes-pieges/;
+}
+map $uri $old_glossaire {
+    default /2026/03/20/glossaire-ma-termes-fusions-acquisitions/;
+    ~*due-diligence /2026/03/20/due-diligence-definition-processus-checklist/;
+    ~*carve-out /2026/03/20/carve-out-cession-division-filiale/;
+    ~*earn-out /2026/03/20/earn-out-ma-negociation/;
+    ~*lbo /2026/03/20/lbo-definition-mecanisme-exemple/;
+    ~*acquisition /2026/03/20/fusion-acquisition-guide-complet-processus/;
+}
 server {
     listen 80 default_server;
     server_name _;
@@ -115,6 +172,9 @@ server {
     location ~ ^(/.+/)(feed|amp|embed)/?$ { return 301 $1; }
     location ~ ^/(actualites|blog)/page/\d+/?$ { return 301 /actualites/; }
     location ~ "^/\d{4}(/\d{2}(/\d{2})?)?/?$" { return 301 /actualites/; }
+    location ~* ^/article/?$ { return 301 $old_article; }
+    location ~* ^/blog/. { return 301 $old_blog; }
+    location ~* ^/glossaire(/|$) { return 301 $old_glossaire; }
     location ~ ^/(category/uncategorized|tag|author)(/|$) { return 301 /actualites/; }
     location ~ ^/(wp-admin|wp-login\.php|xmlrpc\.php) { return 404; }
     location /assets/ { expires 1y; }
