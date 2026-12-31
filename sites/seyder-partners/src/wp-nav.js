@@ -19,7 +19,20 @@
       f.querySelectorAll('.grunion-field-wrap').forEach(function(w){var l=w.querySelector('label'),i=w.querySelector('input,select,textarea');if(!l||!i)return;
         var lab=l.childNodes[0].textContent.trim(),v=(i.value||'').trim();if(i.tagName==='SELECT'&&i.selectedIndex===0&&!i.options[0].value)v='';
         if(/Type d/.test(lab)&&v)sub='Projet : '+v;lines.push(lab+' : '+v)});
-      location.href='mailto:contact@seyder-partners.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(lines.join('\n'));
+      var txt=lines.join('\n'),box=f.querySelector('.sp-form-help');
+      if(!box){
+        box=document.createElement('div');box.className='sp-form-help';box.setAttribute('role','status');
+        var t=document.createElement('p'),c=document.createElement('button');
+        t.textContent="Votre demande n'est envoyée qu'une fois l'e-mail parti de votre messagerie. Elle ne s'est pas ouverte ? Copiez votre demande et envoyez-la à contact@seyder-partners.com.";
+        c.type='button';c.textContent='Copier ma demande';
+        c.addEventListener('click',function(){var v=box.txt;
+          function ok(){c.textContent='Demande copiée'}
+          function old(){var x=document.createElement('textarea');x.value=v;document.body.appendChild(x);x.select();try{if(document.execCommand('copy'))ok()}finally{x.remove()}}
+          if(navigator.clipboard)navigator.clipboard.writeText(v).then(ok,old);else old()});
+        box.appendChild(t);box.appendChild(c);note.parentNode.insertBefore(box,note.nextSibling);
+      }
+      box.txt=txt;box.lastChild.textContent='Copier ma demande';
+      location.href='mailto:contact@seyder-partners.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(txt);
     });
   }
 })();
