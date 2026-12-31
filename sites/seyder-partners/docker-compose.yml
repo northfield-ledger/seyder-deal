@@ -8,6 +8,15 @@ services:
       - wget -qO /tmp/boot.sh https://raw.githubusercontent.com/northfield-ledger/seyder-deal/main/sites/seyder-partners/boot.sh && exec sh /tmp/boot.sh
     expose:
       - "80"
+    volumes:
+      # un seul sous-dossier, en lecture seule : le site ne voit rien d'autre de cet espace
+      - type: volume
+        source: publication
+        target: /pub
+        read_only: true
+        volume:
+          nocopy: true
+          subpath: seyder-partners-site/pub
     labels:
       - traefik.enable=true
       - traefik.http.routers.spart.rule=Host(`seyder-partners.com`) || Host(`www.seyder-partners.com`)
@@ -15,3 +24,7 @@ services:
       - traefik.http.routers.spart.entrypoints=websecure
       - traefik.http.routers.spart.tls.certresolver=letsencrypt
       - traefik.http.services.spart.loadbalancer.server.port=80
+volumes:
+  publication:
+    external: true
+    name: hermes-webui-d6vs_hermes-workspace

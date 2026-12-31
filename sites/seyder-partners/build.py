@@ -11,8 +11,9 @@ from email.utils import format_datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import seo
-OUT = os.path.join(HERE, "out")
-PAGES = os.path.join(HERE, "pages")
+OUT = os.environ.get("SP_OUT") or os.path.join(HERE, "out")
+PAGES = os.environ.get("SP_PAGES") or os.path.join(HERE, "pages")
+TGZ = os.environ.get("SP_TGZ") or os.path.join(HERE, "site.tgz")
 SRC = os.path.join(HERE, "src")
 BASE = "https://seyder-partners.com"
 LOGO = "/wp-content/uploads/2026/05/design-sans-titre.png"
@@ -237,6 +238,24 @@ def add_intro(root):
             open(p, "w", encoding="utf-8").write(h)
 
 
+def pack(src, dest):
+    """Archive déterministe (dates et droits fixes) : le conteneur ne recharge que si le contenu change."""
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        for root, dirs, files in os.walk(src):
+            dirs.sort()
+            for fn in sorted(f for f in files if f != ".DS_Store"):
+                fp = os.path.join(root, fn)
+                ti = tar.gettarinfo(fp, arcname=os.path.relpath(fp, src))
+                ti.mtime = 0; ti.uid = ti.gid = 0; ti.uname = ti.gname = ""; ti.mode = 0o644
+                with open(fp, "rb") as fh:
+                    tar.addfile(ti, fh)
+    with open(dest + ".tmp", "wb") as f:
+        with gzip.GzipFile(filename="", fileobj=f, mode="wb", mtime=0) as gz:
+            gz.write(buf.getvalue())
+    os.replace(dest + ".tmp", dest)
+
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(PAGES, os.path.join(OUT, "html"))
@@ -298,20 +317,10 @@ def main():
     write("/404.html", p404)
     with open(os.path.join(OUT, "nginx.conf"), "w") as f:
         f.write(NGINX)
-    # archive déterministe (pas de mtime) pour que le conteneur ne recharge que si le contenu change
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w") as tar:
-        for root, dirs, files in os.walk(OUT):
-            dirs.sort()
-            for fn in sorted(files):
-                fp = os.path.join(root, fn)
-                ti = tar.gettarinfo(fp, arcname=os.path.relpath(fp, OUT))
-                ti.mtime = 0; ti.uid = ti.gid = 0; ti.uname = ti.gname = ""
-                with open(fp, "rb") as fh:
-                    tar.addfile(ti, fh)
-    with open(os.path.join(HERE, "site.tgz"), "wb") as f:
-        with gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as gz:
-            gz.write(buf.getvalue())
+    pack(OUT, TGZ)
+    if not os.environ.get("SP_PAGES"):
+        # sources des pages en un seul fichier
+        pack(PAGES, os.path.join(HERE, "pages.tgz"))
     print("ok", len(pages), "pages,", len(posts), "articles")
 
 
