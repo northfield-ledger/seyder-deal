@@ -5,7 +5,7 @@ Les pages sont dans pages/…/index.html : c'est le rendu de l'ancien site WordP
 (voir import_wordpress.py). Pour modifier un texte, éditer directement la page concernée, relancer ce script,
 puis commit + push sur main : le serveur se met à jour seul en 5 minutes.
 """
-import hashlib, os, re, shutil, sys, tarfile, io, gzip, datetime, html
+import json, hashlib, os, re, shutil, sys, tarfile, io, gzip, datetime, html
 from email.utils import format_datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -163,7 +163,6 @@ server {
     if ($arg_p) { return 301 https://seyder-partners.com/actualites/; }
     location ~ ^/page/\d+/?$ { return 301 /; }
     location = /news-sitemap.xml { return 301 /sitemap.xml; }
-    location = /favicon.ico { return 301 /wp-content/uploads/2026/05/design-sans-titre.png; }
     location = /blog/ { return 301 /actualites/; }
     location = /blog { return 301 /actualites/; }
     location = /feed/ { default_type application/rss+xml; try_files /feed/index.xml =404; }
@@ -177,6 +176,7 @@ server {
     location ~* ^/glossaire(/|$) { return 301 $old_glossaire; }
     location ~ ^/(category/uncategorized|tag|author)(/|$) { return 301 /actualites/; }
     location ~ ^/(wp-admin|wp-login\.php|xmlrpc\.php) { return 404; }
+    location = /site.webmanifest { default_type application/manifest+json; }
     location /assets/ { expires 1y; }
     location / { try_files $uri $uri/ =404; expires 5m; }
     error_page 404 /404.html;
@@ -194,6 +194,26 @@ def write(rel, data, mode="w"):
 def meta(h, prop):
     m = re.search(r'<meta[^>]+(?:property|name)="%s"[^>]+content="([^"]*)"' % re.escape(prop), h)
     return html.unescape(m.group(1)) if m else None
+
+
+ICONS_HEAD = ('<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">'
+              '<link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96">'
+              '<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">'
+              '<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">'
+              '<link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#12343b">'
+              f'<meta property="og:image" content="{BASE}/partage.png"><meta property="og:image:width" content="1200">'
+              '<meta property="og:image:height" content="630"><meta property="og:image:alt" content="Seyder Partners, banque d’affaires indépendante à Paris">'
+              f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{BASE}/partage.png">')
+MANIFEST = {"name": "Seyder Partners", "short_name": "Seyder Partners", "lang": "fr", "start_url": "/", "display": "browser",
+            "background_color": "#12343b", "theme_color": "#12343b",
+            "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)]}
+
+
+def icons(h):
+    """Icônes et image de partage : remplace celles de WordPress (logo de 200 px, illisible en petit)."""
+    h = re.sub(r'<link\b[^>]*rel="(?:shortcut )?(?:icon|apple-touch-icon|manifest)"[^>]*>\n?', "", h)
+    h = re.sub(r'<meta\b[^>]*(?:property|name)="(?:og:image[^"]*|twitter:card|twitter:image[^"]*|theme-color)"[^>]*>\n?', "", h)
+    return h.replace("</head>", ICONS_HEAD + "</head>", 1)
 
 
 INTRO_HEAD = ('<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>'
@@ -229,13 +249,16 @@ def main():
     for f in os.listdir(os.path.join(SRC, "fonts")):
         write("/assets/fonts/" + f, open(os.path.join(SRC, "fonts", f), "rb").read(), "wb")
     write(LOGO, open(os.path.join(SRC, "logo.png"), "rb").read(), "wb")
+    for f in sorted(os.listdir(os.path.join(SRC, "icons"))):
+        write("/" + f, open(os.path.join(SRC, "icons", f), "rb").read(), "wb")
+    write("/site.webmanifest", json.dumps(MANIFEST, ensure_ascii=False))
     # version dans l'adresse des fichiers : le cache d'un an ne sert jamais un ancien style
     site = os.path.join(OUT, "html")
     for root, _, files in os.walk(site):
         for f in files:
             if f.endswith(".html"):
                 p = os.path.join(root, f)
-                h = open(p, encoding="utf-8").read()
+                h = icons(open(p, encoding="utf-8").read())
                 for a in ("wp.css", "wp.js", "sim.js"):
                     v = hashlib.md5(open(os.path.join(site, "assets", a), "rb").read()).hexdigest()[:8]
                     h = h.replace(f'/assets/{a}"', f'/assets/{a}?v={v}"')
