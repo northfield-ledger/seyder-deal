@@ -7,6 +7,7 @@ servie par nginx sur le VPS comme seyder-finance.com. Sans cookies ni statistiqu
 - `src/` : polices EB Garamond, styles et script ajoutés (menu mobile, formulaire de contact par e-mail, simulateur LBO).
 - `import_wordpress.py` : import unique depuis l'export de l'ancien site (déjà fait, ne pas relancer sans raison : il écraserait les retouches).
 - `build.py` : génère `out/html` (+ sitemap, robots.txt, flux RSS, page 404, nginx.conf) puis `site.tgz`.
+- `seo.py` : appelé par `build.py` ; génère la liste `/actualites/`, les pages `/category/…/`, les liens dans les textes et les blocs « À lire aussi ». Un nouvel article est pris en compte automatiquement.
 
 ## Mettre à jour
 
